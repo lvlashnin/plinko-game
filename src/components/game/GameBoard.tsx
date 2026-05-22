@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import { History } from "lucide-react";
 import { formatCredits } from "@/lib/utils";
 import { PlinkoCanvas } from "./PlinkoCanvas";
 import { useGameBoard } from "@/hooks/useGameBoard";
@@ -17,20 +19,29 @@ export const GameBoard: React.FC = () => {
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-between bg-[#0b0f19] p-6 lg:p-8">
-      <div className="flex w-full justify-between items-center lg:justify-end gap-4 border-b border-[#1f2a37]/50 pb-4 mb-4">
+      <div className="flex w-full justify-between items-center lg:justify-end gap-3 border-b border-[#1f2a37]/50 pb-4 mb-4">
         <h1 className="text-xl font-bold text-white tracking-wide lg:hidden">
           {UI_STRINGS.PLINKO}
         </h1>
-        <div className="flex items-center gap-2 bg-[#111928] border border-[#1f2a37] px-4 py-2 rounded-xl shadow-lg">
-          <span className="text-xs font-semibold text-gray-400 uppercase">
-            {UI_STRINGS.BALANCE}
-          </span>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]" />
-            <span className="font-extrabold text-sm text-[#f9fafb]">
-              {formatCredits(balance)}
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 bg-[#111928] border border-[#1f2a37] px-4 py-2 rounded-xl shadow-lg">
+            <span className="text-xs font-semibold text-gray-400 uppercase">
+              {UI_STRINGS.BALANCE}
             </span>
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]" />
+              <span className="font-extrabold text-sm text-[#f9fafb]">
+                {formatCredits(balance)}
+              </span>
+            </div>
           </div>
+          <Link
+            href="/history"
+            className="flex items-center gap-2 bg-[#111928] hover:bg-[#1f2a37] border border-[#1f2a37] hover:border-[#374151] px-4 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white transition-all shadow-lg active:scale-95"
+          >
+            <History className="h-4 w-4 text-[#10b981]" />
+            <span>Bet History</span>
+          </Link>
         </div>
       </div>
 
