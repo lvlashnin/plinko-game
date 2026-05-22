@@ -69,14 +69,14 @@ export const GameBoard: React.FC = () => {
               {UI_STRINGS.NO_RECENT_BETS}
             </span>
           ) : (
-            recentMultipliers.map((mult, idx) => (
+            recentMultipliers.map((item) => (
               <span
-                key={`history-${idx}`}
+                key={item.id}
                 className={`border px-2 py-0.5 rounded text-xs font-bold transition-all duration-300 animate-fadeIn ${getHistoryChipStyle(
-                  parseFloat(mult)
+                  parseFloat(item.value)
                 )}`}
               >
-                {mult}x
+                {item.value}x
               </span>
             ))
           )}

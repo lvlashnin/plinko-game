@@ -30,12 +30,12 @@ export function setCookie(name: string, value: string, days = DEFAULT_COOKIE_DAY
   document.cookie = `${name}=${encodeURIComponent(value)};expires=${date.toUTCString()};${COOKIE_PATH}`;
 }
 
-export function deleteCookie(name: string) {
+function deleteCookie(name: string) {
   if (typeof document === "undefined") return;
   document.cookie = `${name}=;expires=${EXPIRED_DATE_STRING};${COOKIE_PATH}`;
 }
 
-export function clearTokens() {
+function clearTokens() {
   deleteCookie(ACCESS_TOKEN_KEY);
   deleteCookie(REFRESH_TOKEN_KEY);
 }

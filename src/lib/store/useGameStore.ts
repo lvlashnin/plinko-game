@@ -11,6 +11,11 @@ export interface GameConfig {
   payoutTables: Record<string, Record<string, number[]>>;
 }
 
+export interface RecentMultiplier {
+  id: string;
+  value: string;
+}
+
 export interface PlinkoBall {
   id: string;
   path: string;
@@ -31,7 +36,7 @@ interface GameState {
   stopOnLoss: string;
   isPlaying: boolean;
   balls: PlinkoBall[];
-  recentMultipliers: string[];
+  recentMultipliers: RecentMultiplier[];
   config: GameConfig | null;
 
   setBalance: (balance: string) => void;
@@ -46,7 +51,7 @@ interface GameState {
   addBall: (ball: PlinkoBall) => void;
   removeBall: (id: string) => void;
   addRecentMultiplier: (multiplier: string) => void;
-  setRecentMultipliers: (multipliers: string[]) => void;
+  setRecentMultipliers: (multipliers: RecentMultiplier[]) => void;
   setConfig: (config: GameConfig | null) => void;
 }
 
@@ -77,7 +82,10 @@ export const useGameStore = create<GameState>((set) => ({
   removeBall: (id) => set((state) => ({ balls: state.balls.filter((b) => b.id !== id) })),
   addRecentMultiplier: (multiplier) =>
     set((state) => ({
-      recentMultipliers: [multiplier, ...state.recentMultipliers].slice(0, 10),
+      recentMultipliers: [
+        { id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`, value: multiplier },
+        ...state.recentMultipliers,
+      ].slice(0, 10),
     })),
   setRecentMultipliers: (recentMultipliers) => set({ recentMultipliers }),
   setConfig: (config) => set({ config }),

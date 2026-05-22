@@ -1,11 +1,3 @@
-export type RiskLevel = "LOW" | "MEDIUM" | "HIGH";
-
-export interface CreateBetDto {
-  amount: string;
-  rows: number;
-  risk: RiskLevel;
-}
-
 export interface BetSeedRef {
   serverSeedHash: string;
   clientSeed: string;

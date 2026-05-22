@@ -68,7 +68,6 @@ export const BET_ADJUST_DOUBLE = 2;
 export const BET_ADJUST_MAX = -1;
 
 export const RISK_LEVELS: RiskLevel[] = ["low", "medium", "high"];
-export const GAME_MODES: GameMode[] = ["manual", "auto"];
 
 // Canvas Physics & Configuration Constants
 export const CANVAS_CONFIG = {
