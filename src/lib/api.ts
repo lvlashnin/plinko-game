@@ -12,6 +12,7 @@ const AUTH_HEADER = "Authorization";
 const BEARER_PREFIX = "Bearer ";
 const EXPIRED_DATE_STRING = "Thu, 01 Jan 1970 00:00:00 GMT";
 const MILLISECONDS_IN_DAY = 24 * 60 * 60 * 1000;
+const COOKIE_PATH = "path=/";
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_NO_CONTENT = 204;
 const DEFAULT_COOKIE_DAYS = 7;
@@ -115,8 +116,8 @@ export async function apiClient<T>(endpoint: string, options: FetchOptions = {})
       accessToken = await new Promise<string>((resolve) => {
         subscribeTokenRefresh(resolve);
       });
-      response = await fetch(url, buildOptions(accessToken));
     }
+    response = await fetch(url, buildOptions(accessToken));
   }
 
   if (!response.ok) {
