@@ -1,76 +1,32 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Target } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { apiClient, setCookie } from "@/lib/api";
-import { AuthResponse } from "@/types/auth";
+import { useAuthForm } from "@/hooks/useAuthForm";
 import {
   LOGIN_PATH,
-  GAME_PATH,
   REGISTER_ENDPOINT,
   ERROR_MESSAGES,
   UI_STRINGS,
-  ACCESS_TOKEN_KEY,
-  REFRESH_TOKEN_KEY,
 } from "@/lib/constants";
 
 export default function RegisterPage() {
-  const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [emailError, setEmailError] = useState("");
-  const [passwordError, setPasswordError] = useState("");
-
-  const validate = () => {
-    let isValid = true;
-    setEmailError("");
-    setPasswordError("");
-    setError("");
-
-    if (!email) {
-      setEmailError(ERROR_MESSAGES.EMAIL_REQUIRED);
-      isValid = false;
-    }
-    if (!password) {
-      setPasswordError(ERROR_MESSAGES.PASSWORD_REQUIRED);
-      isValid = false;
-    }
-
-    return isValid;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-
-    setIsLoading(true);
-    try {
-      const data = await apiClient<AuthResponse>(REGISTER_ENDPOINT, {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-        requireAuth: false,
-      });
-
-      setCookie(ACCESS_TOKEN_KEY, data.accessToken);
-      setCookie(REFRESH_TOKEN_KEY, data.refreshToken);
-      
-      router.push(GAME_PATH);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message || ERROR_MESSAGES.REGISTER_FAILED);
-      } else {
-        setError(ERROR_MESSAGES.REGISTER_FAILED);
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const {
+    email,
+    password,
+    isLoading,
+    error,
+    emailError,
+    passwordError,
+    handleEmailChange,
+    handlePasswordChange,
+    handleSubmit,
+  } = useAuthForm({
+    endpoint: REGISTER_ENDPOINT,
+    fallbackError: ERROR_MESSAGES.REGISTER_FAILED,
+  });
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center p-4">
@@ -95,7 +51,7 @@ export default function RegisterPage() {
             type="email"
             placeholder="your@email.com"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => handleEmailChange(e.target.value)}
             error={emailError}
           />
           <Input
@@ -103,7 +59,7 @@ export default function RegisterPage() {
             type="password"
             placeholder="••••••••"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => handlePasswordChange(e.target.value)}
             error={passwordError}
           />
           
@@ -127,7 +83,7 @@ export default function RegisterPage() {
       </div>
       
       <div className="mt-8 text-xs text-foreground opacity-50">
-        By continuing, you agree to our Terms and Privacy Policy
+        {UI_STRINGS.TERMS_PRIVACY}
       </div>
     </div>
   );

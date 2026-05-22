@@ -3,6 +3,23 @@ import { create } from "zustand";
 export type GameMode = "manual" | "auto";
 export type RiskLevel = "low" | "medium" | "high";
 
+export interface GameConfig {
+  rows: number[];
+  risks: string[];
+  minBet: string;
+  maxBet: string;
+  payoutTables: Record<string, Record<string, number[]>>;
+}
+
+export interface PlinkoBall {
+  id: string;
+  path: string;
+  bucketIndex: number;
+  multiplier: string;
+  payout: string;
+  balanceAfter: string;
+}
+
 interface GameState {
   balance: string;
   mode: GameMode;
@@ -13,6 +30,9 @@ interface GameState {
   stopOnProfit: string;
   stopOnLoss: string;
   isPlaying: boolean;
+  balls: PlinkoBall[];
+  recentMultipliers: string[];
+  config: GameConfig | null;
 
   setBalance: (balance: string) => void;
   setMode: (mode: GameMode) => void;
@@ -23,6 +43,11 @@ interface GameState {
   setStopOnProfit: (val: string) => void;
   setStopOnLoss: (val: string) => void;
   setIsPlaying: (isPlaying: boolean) => void;
+  addBall: (ball: PlinkoBall) => void;
+  removeBall: (id: string) => void;
+  addRecentMultiplier: (multiplier: string) => void;
+  setRecentMultipliers: (multipliers: string[]) => void;
+  setConfig: (config: GameConfig | null) => void;
 }
 
 export const useGameStore = create<GameState>((set) => ({
@@ -35,6 +60,9 @@ export const useGameStore = create<GameState>((set) => ({
   stopOnProfit: "0.00",
   stopOnLoss: "0.00",
   isPlaying: false,
+  balls: [],
+  recentMultipliers: [],
+  config: null,
 
   setBalance: (balance) => set({ balance }),
   setMode: (mode) => set({ mode }),
@@ -45,4 +73,12 @@ export const useGameStore = create<GameState>((set) => ({
   setStopOnProfit: (stopOnProfit) => set({ stopOnProfit }),
   setStopOnLoss: (stopOnLoss) => set({ stopOnLoss }),
   setIsPlaying: (isPlaying) => set({ isPlaying }),
+  addBall: (ball) => set((state) => ({ balls: [...state.balls, ball] })),
+  removeBall: (id) => set((state) => ({ balls: state.balls.filter((b) => b.id !== id) })),
+  addRecentMultiplier: (multiplier) =>
+    set((state) => ({
+      recentMultipliers: [multiplier, ...state.recentMultipliers].slice(0, 10),
+    })),
+  setRecentMultipliers: (recentMultipliers) => set({ recentMultipliers }),
+  setConfig: (config) => set({ config }),
 }));
