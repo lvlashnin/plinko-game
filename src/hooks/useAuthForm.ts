@@ -20,7 +20,7 @@ interface UseAuthFormProps {
   fallbackError: string;
 }
 
-export function useAuthForm({ endpoint, fallbackError }: UseAuthFormProps) {
+export const useAuthForm = ({ endpoint, fallbackError }: UseAuthFormProps) => {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

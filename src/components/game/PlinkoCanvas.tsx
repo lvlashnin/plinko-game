@@ -3,7 +3,7 @@
 import React from "react";
 import { usePlinkoCanvas } from "@/hooks/usePlinkoCanvas";
 
-export const PlinkoCanvas: React.FC = () => {
+export const PlinkoCanvas: React.FC = React.memo(() => {
   const { canvasRef } = usePlinkoCanvas();
 
   return (
@@ -12,4 +12,6 @@ export const PlinkoCanvas: React.FC = () => {
       <canvas ref={canvasRef} className="block select-none pointer-events-none max-w-full max-h-full" />
     </div>
   );
-};
+});
+
+PlinkoCanvas.displayName = "PlinkoCanvas";

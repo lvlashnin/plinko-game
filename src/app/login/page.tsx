@@ -12,7 +12,7 @@ import {
   UI_STRINGS,
 } from "@/lib/constants";
 
-export default function LoginPage() {
+const LoginPage = () => {
   const {
     email,
     password,
@@ -87,4 +87,6 @@ export default function LoginPage() {
       </div>
     </div>
   );
-}
+};
+
+export default LoginPage;

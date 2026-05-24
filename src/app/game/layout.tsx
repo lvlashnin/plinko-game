@@ -6,10 +6,12 @@ export const metadata: Metadata = {
   description: "Play Plinko game and win big!",
 };
 
-export default function GameLayout({
+const GameLayout = ({
   children,
 }: {
   children: React.ReactNode;
-}) {
+}) => {
   return <div className="h-full w-full">{children}</div>;
-}
+};
+
+export default GameLayout;

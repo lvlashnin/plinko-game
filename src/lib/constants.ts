@@ -56,6 +56,7 @@ export const UI_STRINGS = {
   DROPPING: "Dropping...",
   BET: "Bet",
   INFINITE_BET_PLACEHOLDER: "Infinite (0)",
+  PLAYING: "Playing...",
 };
 
 // Betting Configuration Boundaries

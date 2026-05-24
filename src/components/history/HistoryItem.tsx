@@ -70,7 +70,7 @@ const getRiskBadgeStyle = (riskStr: string): string => {
   return "bg-[#22c55e]/15 text-[#22c55e] border border-[#22c55e]/25";
 };
 
-export const HistoryItem: React.FC<HistoryItemProps> = ({ bet }) => {
+export const HistoryItem: React.FC<HistoryItemProps> = React.memo(({ bet }) => {
   const riskStr = getRiskString(bet.risk);
   const profitInfo = getProfitInfo(bet.amount, bet.payout);
 
@@ -170,4 +170,6 @@ export const HistoryItem: React.FC<HistoryItemProps> = ({ bet }) => {
       </div>
     </div>
   );
-};
+});
+
+HistoryItem.displayName = "HistoryItem";

@@ -11,8 +11,7 @@ import {
   ERROR_MESSAGES,
 } from "@/lib/constants";
 
-export function useBetPanel() {
-  const balance = useGameStore((state) => state.balance);
+export const useBetPanel = () => {
   const mode = useGameStore((state) => state.mode);
   const betAmount = useGameStore((state) => state.betAmount);
   const risk = useGameStore((state) => state.risk);
@@ -21,7 +20,7 @@ export function useBetPanel() {
   const stopOnProfit = useGameStore((state) => state.stopOnProfit);
   const stopOnLoss = useGameStore((state) => state.stopOnLoss);
   const isPlaying = useGameStore((state) => state.isPlaying);
-  const balls = useGameStore((state) => state.balls);
+  const isAnimating = useGameStore((state) => state.balls.length > 0);
   const config = useGameStore((state) => state.config);
 
   const setMode = useGameStore((state) => state.setMode);
@@ -40,7 +39,6 @@ export function useBetPanel() {
   const initialBalanceRef = useRef<bigint>(0n);
   const isAutoBettingRef = useRef<boolean>(false);
 
-  const isAnimating = balls.length > 0;
   const isManualDisabled = isPlaying || isAnimating;
 
   useEffect(() => {
@@ -61,7 +59,8 @@ export function useBetPanel() {
     } else if (multiplier === 2) {
       setBetAmount((parsed * 2).toFixed(ROUND_DECIMALS));
     } else if (multiplier === -1) {
-      const totalBalanceCredits = parseFloat(formatCredits(balance).replace(/,/g, "")) || 0;
+      const currentBalance = useGameStore.getState().balance;
+      const totalBalanceCredits = parseFloat(formatCredits(currentBalance).replace(/,/g, "")) || 0;
       setBetAmount(totalBalanceCredits.toFixed(ROUND_DECIMALS));
     }
   };
@@ -105,7 +104,8 @@ export function useBetPanel() {
 
   const executeSingleBet = async (): Promise<boolean> => {
     const betAmountBigInt = parseCredits(betAmount);
-    const balanceBigInt = BigInt(balance);
+    const currentBalance = useGameStore.getState().balance;
+    const balanceBigInt = BigInt(currentBalance);
 
     if (config) {
       const minBetBigInt = BigInt(config.minBet);
@@ -184,7 +184,8 @@ export function useBetPanel() {
     } else {
       const parsedAutoCount = autoBetsCount;
       autoBetsLeftRef.current = parsedAutoCount;
-      initialBalanceRef.current = BigInt(balance);
+      const currentBalance = useGameStore.getState().balance;
+      initialBalanceRef.current = BigInt(currentBalance);
       setIsPlaying(true);
       isAutoBettingRef.current = true;
     }
@@ -194,7 +195,7 @@ export function useBetPanel() {
     if (mode === "manual" && isPlaying && !isAnimating) {
       setIsPlaying(false);
     }
-  }, [balls, isPlaying, mode, isAnimating, setIsPlaying]);
+  }, [isPlaying, mode, isAnimating, setIsPlaying]);
 
   useEffect(() => {
     let timerId: NodeJS.Timeout | null = null;
@@ -202,7 +203,8 @@ export function useBetPanel() {
     const runAutoBetCycle = async () => {
       if (!isAutoBettingRef.current) return;
 
-      const currentBalanceBigInt = BigInt(balance);
+      const currentBalance = useGameStore.getState().balance;
+      const currentBalanceBigInt = BigInt(currentBalance);
       const stopOnProfitBigInt = parseCredits(stopOnProfit);
       const stopOnLossBigInt = parseCredits(stopOnLoss);
 
@@ -258,7 +260,6 @@ export function useBetPanel() {
   }, [isPlaying, mode, rows, risk, betAmount, stopOnProfit, stopOnLoss, autoBetsCount]);
 
   return {
-    balance,
     mode,
     betAmount,
     risk,

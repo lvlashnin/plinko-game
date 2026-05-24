@@ -17,11 +17,11 @@ export const metadata: Metadata = {
   description: "iGaming Plinko Frontend Demo",
 };
 
-export default function RootLayout({
+const RootLayout = ({
   children,
 }: Readonly<{
   children: React.ReactNode;
-}>) {
+}>) => {
   return (
     <html
       lang="en"
@@ -30,4 +30,6 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-background text-foreground">{children}</body>
     </html>
   );
-}
+};
+
+export default RootLayout;

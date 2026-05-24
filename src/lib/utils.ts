@@ -9,19 +9,19 @@ const FRACTION_PADDING_STRING = "000000";
 const CLASS_SEPARATOR = " ";
 const THOUSANDS_SEPARATOR_REGEX = /[, ]/g;
 
-export function formatCredits(raw: string): string {
+export const formatCredits = (raw: string): string => {
   if (!raw) return ZERO_CREDITS_STRING;
   try {
     const v = BigInt(raw);
     const whole = v / MINIMAL_UNITS_PER_CREDIT;
     const frac = (v % MINIMAL_UNITS_PER_CREDIT).toString().padStart(MAX_FRACTION_LENGTH, PAD_CHARACTER).slice(0, DISPLAY_FRACTION_LENGTH);
-    return `${whole.toLocaleString()}${DECIMAL_SEPARATOR}${frac}`;
+    return `${whole.toLocaleString("en-US")}${DECIMAL_SEPARATOR}${frac}`;
   } catch {
     return ZERO_CREDITS_STRING;
   }
 }
 
-export function parseCredits(input: string): bigint {
+export const parseCredits = (input: string): bigint => {
   if (!input) return ZERO_CREDITS_BIGINT;
   try {
     const [w, f = ""] = input.replace(THOUSANDS_SEPARATOR_REGEX, "").split(DECIMAL_SEPARATOR);
@@ -33,6 +33,6 @@ export function parseCredits(input: string): bigint {
   }
 }
 
-export function cn(...classes: (string | undefined | null | false)[]) {
+export const cn = (...classes: (string | undefined | null | false)[]) => {
   return classes.filter(Boolean).join(CLASS_SEPARATOR);
 }

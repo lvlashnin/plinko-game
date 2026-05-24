@@ -38,6 +38,11 @@ interface GameState {
   balls: PlinkoBall[];
   recentMultipliers: RecentMultiplier[];
   config: GameConfig | null;
+  soundEffectsEnabled: boolean;
+  animationsEnabled: boolean;
+  isSettingsOpen: boolean;
+
+  isBalanceLoaded: boolean;
 
   setBalance: (balance: string) => void;
   setMode: (mode: GameMode) => void;
@@ -53,10 +58,14 @@ interface GameState {
   addRecentMultiplier: (multiplier: string) => void;
   setRecentMultipliers: (multipliers: RecentMultiplier[]) => void;
   setConfig: (config: GameConfig | null) => void;
+  setSoundEffectsEnabled: (enabled: boolean) => void;
+  setAnimationsEnabled: (enabled: boolean) => void;
+  setIsSettingsOpen: (isOpen: boolean) => void;
 }
 
 export const useGameStore = create<GameState>((set) => ({
   balance: "10000000000",
+  isBalanceLoaded: false,
   mode: "manual",
   betAmount: "1.00",
   risk: "low",
@@ -68,8 +77,11 @@ export const useGameStore = create<GameState>((set) => ({
   balls: [],
   recentMultipliers: [],
   config: null,
+  soundEffectsEnabled: true,
+  animationsEnabled: true,
+  isSettingsOpen: false,
 
-  setBalance: (balance) => set({ balance }),
+  setBalance: (balance) => set({ balance, isBalanceLoaded: true }),
   setMode: (mode) => set({ mode }),
   setBetAmount: (betAmount) => set({ betAmount }),
   setRisk: (risk) => set({ risk }),
@@ -89,4 +101,7 @@ export const useGameStore = create<GameState>((set) => ({
     })),
   setRecentMultipliers: (recentMultipliers) => set({ recentMultipliers }),
   setConfig: (config) => set({ config }),
+  setSoundEffectsEnabled: (soundEffectsEnabled) => set({ soundEffectsEnabled }),
+  setAnimationsEnabled: (animationsEnabled) => set({ animationsEnabled }),
+  setIsSettingsOpen: (isSettingsOpen) => set({ isSettingsOpen }),
 }));

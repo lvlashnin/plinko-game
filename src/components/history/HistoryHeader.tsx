@@ -7,7 +7,7 @@ interface HistoryHeaderProps {
   title: string;
 }
 
-export const HistoryHeader: React.FC<HistoryHeaderProps> = ({ backHref, title }) => {
+export const HistoryHeader: React.FC<HistoryHeaderProps> = React.memo(({ backHref, title }) => {
   return (
     <div className="flex items-center gap-4">
       <Link
@@ -22,4 +22,6 @@ export const HistoryHeader: React.FC<HistoryHeaderProps> = ({ backHref, title })
       </h1>
     </div>
   );
-};
+});
+
+HistoryHeader.displayName = "HistoryHeader";

@@ -8,7 +8,7 @@ import { HistoryHeader } from "@/components/history/HistoryHeader";
 import { HistoryFilters } from "@/components/history/HistoryFilters";
 import { HistoryItem } from "@/components/history/HistoryItem";
 
-export default function HistoryPage() {
+const HistoryPage = () => {
   const [state, setState] = useState({
     bets: [] as BetResponse[],
     cursor: null as string | null,
@@ -21,10 +21,12 @@ export default function HistoryPage() {
 
   const { bets, cursor, isLoading, error } = state;
 
+  const LIMIT = 20;
+
   const fetchBets = async (isLoadMore = false) => {
     setState((prev) => ({ ...prev, isLoading: true, error: null }));
     try {
-      let endpoint = `/api/v1/bets?limit=20`;
+      let endpoint = `/api/v1/bets?limit=${LIMIT}`;
       if (isLoadMore && cursor) {
         endpoint += `&cursor=${cursor}`;
       }
@@ -34,10 +36,12 @@ export default function HistoryPage() {
 
       const data = await apiClient<BetListResponse>(endpoint);
       if (data) {
+        // If the API returns fewer items than the requested limit, there are no more items in the DB
+        const hasMore = data.items.length === LIMIT;
         setState((prev) => ({
           ...prev,
           bets: isLoadMore ? [...prev.bets, ...data.items] : data.items,
-          cursor: data.nextCursor,
+          cursor: hasMore ? data.nextCursor : null,
           isLoading: false,
         }));
       } else {
@@ -53,6 +57,7 @@ export default function HistoryPage() {
   };
 
   useEffect(() => {
+    setState((prev) => ({ ...prev, bets: [], cursor: null }));
     fetchBets(false);
   }, [selectedRows]);
 
@@ -85,15 +90,9 @@ export default function HistoryPage() {
 
         <HistoryFilters
           selectedRisk={selectedRisk}
-          onRiskChange={(risk) => {
-            setSelectedRisk(risk);
-            setState((prev) => ({ ...prev, bets: [], cursor: null }));
-          }}
+          onRiskChange={setSelectedRisk}
           selectedRows={selectedRows}
-          onRowsChange={(rows) => {
-            setSelectedRows(rows);
-            setState((prev) => ({ ...prev, bets: [], cursor: null }));
-          }}
+          onRowsChange={setSelectedRows}
         />
 
         {error && (
@@ -131,4 +130,6 @@ export default function HistoryPage() {
       </div>
     </div>
   );
-}
+};
+
+export default HistoryPage;

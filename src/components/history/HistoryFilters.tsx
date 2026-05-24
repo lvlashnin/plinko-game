@@ -1,6 +1,10 @@
 import React from "react";
 import { SlidersHorizontal, Layers } from "lucide-react";
 
+// Memoize lucide icons to avoid re-creation/re-rendering on parent render
+const MemoizedSlidersHorizontal = React.memo(SlidersHorizontal);
+const MemoizedLayers = React.memo(Layers);
+
 interface HistoryFiltersProps {
   selectedRisk: string;
   onRiskChange: (risk: string) => void;
@@ -18,7 +22,7 @@ export const HistoryFilters: React.FC<HistoryFiltersProps> = ({
     <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center bg-[#111928] p-5 rounded-2xl border border-[#1f2a37]/80">
       <div className="flex flex-col gap-1.5 w-full sm:w-[200px]">
         <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest flex items-center gap-1.5">
-          <SlidersHorizontal className="h-3.5 w-3.5 text-[#10b981]" />
+          <MemoizedSlidersHorizontal className="h-3.5 w-3.5 text-[#10b981]" />
           Risk Level
         </label>
         <select
@@ -35,7 +39,7 @@ export const HistoryFilters: React.FC<HistoryFiltersProps> = ({
 
       <div className="flex flex-col gap-1.5 w-full sm:w-[200px]">
         <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest flex items-center gap-1.5">
-          <Layers className="h-3.5 w-3.5 text-[#10b981]" />
+          <MemoizedLayers className="h-3.5 w-3.5 text-[#10b981]" />
           Rows / Pins
         </label>
         <select

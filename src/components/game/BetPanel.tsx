@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CirclePlus, Settings, Maximize2 } from "lucide-react";
+import { CirclePlus, Settings, Loader2 } from "lucide-react";
 import { formatCredits } from "@/lib/utils";
 import { useBetPanel } from "@/hooks/useBetPanel";
 import {
@@ -13,10 +13,38 @@ import {
   BET_ADJUST_MAX,
   RISK_LEVELS,
 } from "@/lib/constants";
+import { useGameStore } from "@/lib/store/useGameStore";
+
+// Memoize lucide icons to avoid re-creation/re-rendering on parent render
+const MemoizedCirclePlus = React.memo(CirclePlus);
+const MemoizedSettings = React.memo(Settings);
+const MemoizedLoader2 = React.memo(Loader2);
+
+// Standalone component subscribing to balance to isolate its high-frequency updates
+const BetPanelBalance: React.FC = () => {
+  const balance = useGameStore((state) => state.balance);
+  const isBalanceLoaded = useGameStore((state) => state.isBalanceLoaded);
+
+  return (
+    <div className="flex items-center gap-1.5 text-[#f9fafb] min-w-[70px] justify-end h-5">
+      {isBalanceLoaded ? (
+        <>
+          <span className="w-2 h-2 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]" />
+          <span className="font-semibold text-xs text-gray-300">
+            {formatCredits(balance)}
+          </span>
+        </>
+      ) : (
+        <MemoizedLoader2 className="h-3.5 w-3.5 animate-spin text-[#10b981]" />
+      )}
+    </div>
+  );
+};
 
 export const BetPanel: React.FC = () => {
+  const setIsSettingsOpen = useGameStore((state) => state.setIsSettingsOpen);
+  const autoBetsCount = useGameStore((state) => state.autoBetsCount);
   const {
-    balance,
     mode,
     betAmount,
     risk,
@@ -38,9 +66,11 @@ export const BetPanel: React.FC = () => {
   } = useBetPanel();
 
   const getActionButtonText = (): string => {
-    if (isPlaying && mode === "auto") return UI_STRINGS.STOP_AUTO;
+    if (isPlaying && mode === "auto") {
+      return autoBetsCount > 0 ? `Stop (${localAutoCount}/${autoBetsCount})` : "Stop Auto";
+    }
     if (mode === "auto") return UI_STRINGS.START_AUTO;
-    if (isPlaying) return UI_STRINGS.DROPPING;
+    if (mode === "manual" && (isPlaying || isAnimating)) return UI_STRINGS.PLAYING;
     return UI_STRINGS.BET;
   };
 
@@ -75,17 +105,12 @@ export const BetPanel: React.FC = () => {
         <div className="flex flex-col gap-2">
           <div className="flex justify-between items-center text-sm font-medium">
             <span className="text-[#9ca3af]">{UI_STRINGS.BET_AMOUNT}</span>
-            <div className="flex items-center gap-1.5 text-[#f9fafb]">
-              <span className="w-2 h-2 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]" />
-              <span className="font-semibold text-xs text-gray-300">
-                {formatCredits(balance)}
-              </span>
-            </div>
+            <BetPanelBalance />
           </div>
 
           <div className="relative flex items-center">
             <div className="absolute left-3.5 flex items-center pointer-events-none">
-              <CirclePlus className="h-4.5 w-4.5 text-[#10b981]" />
+              <MemoizedCirclePlus className="h-4.5 w-4.5 text-[#10b981]" />
             </div>
             <input
               type="text"
@@ -227,18 +252,25 @@ export const BetPanel: React.FC = () => {
         <button
           onClick={handleAction}
           disabled={mode === "manual" && isManualDisabled}
-          className={`w-full mt-2 rounded-xl py-3.5 text-center text-sm font-bold text-[#090d16] bg-[#10b981] hover:bg-[#059669] active:scale-[0.98] transition-all duration-200 cursor-pointer shadow-[0_4px_18px_rgba(16,185,129,0.25)] hover:shadow-[0_6px_22px_rgba(16,185,129,0.35)] disabled:opacity-50 disabled:cursor-not-allowed`}
+          className={`w-full mt-2 rounded-[8px] py-3 text-center text-[18px] leading-[28px] font-bold text-white transition-all duration-200 cursor-pointer shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)] disabled:opacity-50 disabled:cursor-not-allowed tracking-[-0.439453px] flex-none self-stretch flex-grow-0 flex items-center justify-center gap-2 ${
+            isPlaying && mode === "auto"
+              ? "bg-gradient-to-r from-[#FB2C36] to-[#E7000B] hover:brightness-110 active:scale-[0.98]"
+              : "bg-gradient-to-r from-[#00C950] to-[#009966] hover:brightness-110 active:scale-[0.98]"
+          }`}
         >
-          {getActionButtonText()}
+          {mode === "manual" && (isPlaying || isAnimating) && (
+            <MemoizedLoader2 className="h-5 w-5 animate-spin text-white" />
+          )}
+          <span>{getActionButtonText()}</span>
         </button>
       </div>
 
-      <div className="flex items-center justify-between border-t border-[#1f2a37] pt-4 mt-6 text-[#4b5563]">
-        <button className="hover:text-white transition-colors cursor-pointer">
-          <Maximize2 className="h-4.5 w-4.5" />
-        </button>
-        <button className="hover:text-white transition-colors cursor-pointer">
-          <Settings className="h-4.5 w-4.5" />
+      <div className="flex items-center justify-end border-t border-[#1f2a37] pt-4 mt-6 text-[#4b5563]">
+        <button
+          onClick={() => setIsSettingsOpen(true)}
+          className="hover:text-white transition-colors cursor-pointer"
+        >
+          <MemoizedSettings className="h-4.5 w-4.5" />
         </button>
       </div>
     </div>

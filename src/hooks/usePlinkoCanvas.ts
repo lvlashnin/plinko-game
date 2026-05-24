@@ -7,6 +7,7 @@ import {
   COLORS,
   MULTIPLIERS,
 } from "@/lib/constants";
+import { soundManager } from "@/lib/sound";
 
 interface Coordinate {
   x: number;
@@ -54,7 +55,7 @@ interface Particle {
   decay: number;
 }
 
-export function usePlinkoCanvas() {
+export const usePlinkoCanvas = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rows = useGameStore((state) => state.rows);
   const risk = useGameStore((state) => state.risk);
@@ -63,6 +64,18 @@ export function usePlinkoCanvas() {
   const setBalance = useGameStore((state) => state.setBalance);
   const addRecentMultiplier = useGameStore((state) => state.addRecentMultiplier);
   const config = useGameStore((state) => state.config);
+  const animationsEnabled = useGameStore((state) => state.animationsEnabled);
+  const soundEffectsEnabled = useGameStore((state) => state.soundEffectsEnabled);
+  
+  const animationsEnabledRef = useRef(animationsEnabled);
+  useEffect(() => {
+    animationsEnabledRef.current = animationsEnabled;
+  }, [animationsEnabled]);
+
+  const soundEffectsEnabledRef = useRef(soundEffectsEnabled);
+  useEffect(() => {
+    soundEffectsEnabledRef.current = soundEffectsEnabled;
+  }, [soundEffectsEnabled]);
 
   const activeBallsRef = useRef<RenderBall[]>([]);
   const flashingPegsRef = useRef<FlashingPeg[]>([]);
@@ -83,11 +96,44 @@ export function usePlinkoCanvas() {
 
   const buckets = getBuckets();
 
+  const getBucketStyle = (val: number) => {
+    if (val >= 10) {
+      return {
+        border: "#ef4444",
+        text: "#ef4444",
+        fill: "rgba(239, 68, 68, 0.15)",
+      };
+    }
+    if (val >= 2) {
+      return {
+        border: "#f97316",
+        text: "#f97316",
+        fill: "rgba(249, 115, 22, 0.15)",
+      };
+    }
+    if (val >= 1) {
+      return {
+        border: "#eab308",
+        text: "#eab308",
+        fill: "rgba(234, 179, 8, 0.15)",
+      };
+    }
+    if (val >= 0.5) {
+      return {
+        border: "#22c55e",
+        text: "#22c55e",
+        fill: "rgba(34, 197, 94, 0.15)",
+      };
+    }
+    return {
+      border: "#15803d",
+      text: "#22c55e", // Slightly brighter text for perfect legibility on dark background
+      fill: "rgba(21, 128, 61, 0.12)",
+    };
+  };
+
   const getBucketColor = (val: number): string => {
-    if (val >= 10) return COLORS.RED;
-    if (val >= 2) return COLORS.ORANGE;
-    if (val >= 1) return COLORS.YELLOW;
-    return COLORS.GREEN;
+    return getBucketStyle(val).border;
   };
 
   const getRiskColor = (level: RiskLevel): string => {
@@ -269,7 +315,8 @@ export function usePlinkoCanvas() {
         const curve = ball.curves[ball.currentStep];
         if (!curve) return;
 
-        ball.progress += delta / curve.duration;
+        const animSpeedMultiplier = animationsEnabledRef.current ? 1 : 12;
+        ball.progress += (delta / curve.duration) * animSpeedMultiplier;
 
         if (ball.progress >= 1) {
           ball.progress = 0;
@@ -277,6 +324,7 @@ export function usePlinkoCanvas() {
 
           if (ball.currentStep === 1) {
             flashingPegsRef.current.push({ row: 0, col: 1, startTime: now });
+            if (soundEffectsEnabledRef.current) soundManager.playPegSound();
           } else if (ball.currentStep > 1 && ball.currentStep < ball.curves.length) {
             const directions = ball.curves.slice(1, ball.currentStep).map((c) => {
               return c.p3.x > c.p0.x ? 1 : 0;
@@ -286,9 +334,11 @@ export function usePlinkoCanvas() {
               colIndex += dir;
             });
             flashingPegsRef.current.push({ row: ball.currentStep - 1, col: colIndex, startTime: now });
+            if (soundEffectsEnabledRef.current) soundManager.playPegSound();
           } else if (ball.currentStep === ball.curves.length) {
             flashingBucketsRef.current.push({ index: ball.curves[ball.curves.length - 1].p3.x, startTime: now });
             spawnParticles(curve.p3.x, curve.p3.y, getBucketColor(parseFloat(ball.multiplier)));
+            if (soundEffectsEnabledRef.current) soundManager.playBucketSound(parseFloat(ball.multiplier));
             setBalance(ball.balanceAfter);
             addRecentMultiplier(ball.multiplier);
             removeBall(ball.id);
@@ -335,22 +385,29 @@ export function usePlinkoCanvas() {
           return matchX;
         });
 
-        const color = getBucketColor(mult);
+        const bucketStyle = getBucketStyle(mult);
 
         ctx.save();
         if (isFlashing) {
           ctx.shadowBlur = 24;
-          ctx.shadowColor = color;
+          ctx.shadowColor = bucketStyle.border;
           ctx.translate(0, -4);
         }
 
-        ctx.fillStyle = color;
+        // Draw bucket background fill
+        ctx.fillStyle = bucketStyle.fill;
         ctx.beginPath();
-        ctx.roundRect(bucketX - w / 2, bucketY, w, h, 6);
+        ctx.roundRect(bucketX - w / 2, bucketY, w, h, 8);
         ctx.fill();
 
-        ctx.fillStyle = COLORS.WHITE;
-        ctx.font = "bold 10px sans-serif";
+        // Draw bucket border outline
+        ctx.strokeStyle = bucketStyle.border;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Draw text inside
+        ctx.fillStyle = bucketStyle.text;
+        ctx.font = "bold 11px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(`${mult}x`, bucketX, bucketY + h / 2);

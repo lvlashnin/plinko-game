@@ -17,46 +17,55 @@ const HTTP_UNAUTHORIZED = 401;
 const HTTP_NO_CONTENT = 204;
 const DEFAULT_COOKIE_DAYS = 7;
 
-export function getCookie(name: string): string | null {
+export const getCookie = (name: string): string | null => {
   if (typeof document === "undefined") return null;
   const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
   return match ? decodeURIComponent(match[2]) : null;
-}
+};
 
-export function setCookie(name: string, value: string, days = DEFAULT_COOKIE_DAYS) {
+export const setCookie = (name: string, value: string, days = DEFAULT_COOKIE_DAYS) => {
   if (typeof document === "undefined") return;
   const date = new Date();
   date.setTime(date.getTime() + days * MILLISECONDS_IN_DAY);
   document.cookie = `${name}=${encodeURIComponent(value)};expires=${date.toUTCString()};${COOKIE_PATH}`;
-}
+};
 
-function deleteCookie(name: string) {
+const deleteCookie = (name: string) => {
   if (typeof document === "undefined") return;
   document.cookie = `${name}=;expires=${EXPIRED_DATE_STRING};${COOKIE_PATH}`;
-}
+};
 
-function clearTokens() {
+const clearTokens = () => {
   deleteCookie(ACCESS_TOKEN_KEY);
   deleteCookie(REFRESH_TOKEN_KEY);
-}
+};
+
+export const logout = () => {
+  clearTokens();
+  if (typeof window !== "undefined") {
+    window.location.href = LOGIN_PATH;
+  }
+};
 
 let isRefreshing = false;
 let refreshSubscribers: ((token: string) => void)[] = [];
 
-function subscribeTokenRefresh(cb: (token: string) => void) {
+const subscribeTokenRefresh = (cb: (token: string) => void) => {
   refreshSubscribers.push(cb);
-}
+};
 
-function onRefreshed(token: string) {
+const onRefreshed = (token: string) => {
   refreshSubscribers.forEach((cb) => cb(token));
   refreshSubscribers = [];
-}
+};
 
 interface FetchOptions extends RequestInit {
   requireAuth?: boolean;
 }
 
-export async function apiClient<T>(endpoint: string, options: FetchOptions = {}): Promise<T> {
+const inflightRequests = new Map<string, Promise<any>>();
+
+const executeRequest = async <T>(endpoint: string, options: FetchOptions = {}): Promise<T> => {
   const { requireAuth = true, headers, ...customOptions } = options;
   
   let accessToken = getCookie(ACCESS_TOKEN_KEY);
@@ -130,4 +139,22 @@ export async function apiClient<T>(endpoint: string, options: FetchOptions = {})
   }
 
   return response.json() as Promise<T>;
-}
+};
+
+export const apiClient = async <T>(endpoint: string, options: FetchOptions = {}): Promise<T> => {
+  const isGet = !options.method || options.method.toUpperCase() === "GET";
+
+  if (isGet) {
+    const cacheKey = `${endpoint}:${options.requireAuth !== false}`;
+    if (inflightRequests.has(cacheKey)) {
+      return inflightRequests.get(cacheKey)!;
+    }
+    const promise = executeRequest<T>(endpoint, options).finally(() => {
+      inflightRequests.delete(cacheKey);
+    });
+    inflightRequests.set(cacheKey, promise);
+    return promise;
+  }
+
+  return executeRequest<T>(endpoint, options);
+};
