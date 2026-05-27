@@ -25,9 +25,16 @@
   --color-error: var(--error);
 
   --color-mult-green: #22c55e;
-  --color-mult-yellow: #facc15;
+  --color-mult-yellow: #eab308;
   --color-mult-orange: #f97316;
   --color-mult-red: #ef4444;
+
+  --color-game-bg: #0b0f19;
+  --color-game-surface: #111928;
+  --color-game-border: #1f2a37;
+  --color-game-border-hover: #374151;
+  --color-game-input: #222d42;
+  --color-grid-dot: #1f2937;
 
   --font-sans: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;

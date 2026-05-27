@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Target } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { useAuthForm } from "@/hooks/useAuthForm";
+import { useAuthForm } from "@/hooks/auth/useAuthForm";
 import {
   REGISTER_PATH,
   LOGIN_ENDPOINT,

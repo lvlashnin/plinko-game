@@ -1,4 +1,31 @@
 {
+  "/health": {
+    "get": {
+      "summary": "Health check (unauthenticated, no version prefix)",
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "Always `ok` when service is up."
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "/api/v1/auth/register": {
     "post": {
       "summary": "Register a new user and issue tokens",
@@ -8,7 +35,6 @@
         "content": {
           "application/json": {
             "schema": {
-              "_schemaName": "RegisterDto",
               "type": "object",
               "properties": {
                 "email": {
@@ -34,11 +60,9 @@
           "content": {
             "application/json": {
               "schema": {
-                "_schemaName": "AuthResponse",
                 "type": "object",
                 "properties": {
                   "user": {
-                    "_schemaName": "UserSummary",
                     "type": "object",
                     "properties": {
                       "id": {
@@ -88,7 +112,6 @@
         "content": {
           "application/json": {
             "schema": {
-              "_schemaName": "LoginDto",
               "type": "object",
               "properties": {
                 "email": {
@@ -113,7 +136,6 @@
           "content": {
             "application/json": {
               "schema": {
-                "_schemaName": "TokensResponse",
                 "type": "object",
                 "properties": {
                   "accessToken": {
@@ -148,7 +170,6 @@
         "content": {
           "application/json": {
             "schema": {
-              "_schemaName": "RefreshDto",
               "type": "object",
               "properties": {
                 "refreshToken": {
@@ -169,7 +190,6 @@
           "content": {
             "application/json": {
               "schema": {
-                "_schemaName": "TokensResponse",
                 "type": "object",
                 "properties": {
                   "accessToken": {
@@ -204,7 +224,6 @@
         "content": {
           "application/json": {
             "schema": {
-              "_schemaName": "LogoutDto",
               "type": "object",
               "properties": {
                 "refreshToken": {
@@ -236,7 +255,6 @@
           "content": {
             "application/json": {
               "schema": {
-                "_schemaName": "UserResponse",
                 "type": "object",
                 "properties": {
                   "id": {
@@ -269,6 +287,225 @@
       }
     }
   },
+  "/api/v1/seeds/active": {
+    "get": {
+      "summary": "Current active seed (commitment + client seed + nonce)",
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "serverSeedHash": {
+                    "type": "string",
+                    "description": "SHA-256 commitment of the active server seed."
+                  },
+                  "clientSeed": {
+                    "type": "string",
+                    "description": "Current client seed (user-supplied or random default)."
+                  },
+                  "nonce": {
+                    "type": "number",
+                    "description": "Number of bets placed against this seed so far."
+                  }
+                },
+                "required": [
+                  "serverSeedHash",
+                  "clientSeed",
+                  "nonce"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/seeds/client": {
+    "post": {
+      "summary": "Update client seed of the active seed (only at nonce=0)",
+      "parameters": [],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "clientSeed": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "clientSeed"
+              ]
+            }
+          }
+        }
+      },
+      "responses": {
+        "204": {
+          "description": ""
+        },
+        "400": {
+          "description": "Cannot change client seed after first bet"
+        }
+      }
+    }
+  },
+  "/api/v1/seeds/rotate": {
+    "post": {
+      "summary": "Reveal current seed and create a fresh ACTIVE one",
+      "parameters": [],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "newClientSeed": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revealed": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "serverSeed": {
+                        "type": "string",
+                        "description": "Raw server seed (revealed after rotation)."
+                      },
+                      "serverSeedHash": {
+                        "type": "string"
+                      },
+                      "clientSeed": {
+                        "type": "string"
+                      },
+                      "nonceMax": {
+                        "type": "number",
+                        "description": "Highest nonce used while this seed was active."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "serverSeed",
+                      "serverSeedHash",
+                      "clientSeed",
+                      "nonceMax"
+                    ]
+                  },
+                  "newActive": {
+                    "type": "object",
+                    "properties": {
+                      "serverSeedHash": {
+                        "type": "string",
+                        "description": "SHA-256 commitment of the active server seed."
+                      },
+                      "clientSeed": {
+                        "type": "string",
+                        "description": "Current client seed (user-supplied or random default)."
+                      },
+                      "nonce": {
+                        "type": "number",
+                        "description": "Number of bets placed against this seed so far."
+                      }
+                    },
+                    "required": [
+                      "serverSeedHash",
+                      "clientSeed",
+                      "nonce"
+                    ]
+                  }
+                },
+                "required": [
+                  "revealed",
+                  "newActive"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/seeds/{id}": {
+    "get": {
+      "summary": "Fetch a revealed seed for verification (raw serverSeed)",
+      "parameters": [
+        {
+          "name": "id",
+          "required": true,
+          "in": "path",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "serverSeed": {
+                    "type": "string",
+                    "description": "Raw server seed (revealed after rotation)."
+                  },
+                  "serverSeedHash": {
+                    "type": "string"
+                  },
+                  "clientSeed": {
+                    "type": "string"
+                  },
+                  "nonceMax": {
+                    "type": "number",
+                    "description": "Highest nonce used while this seed was active."
+                  }
+                },
+                "required": [
+                  "id",
+                  "serverSeed",
+                  "serverSeedHash",
+                  "clientSeed",
+                  "nonceMax"
+                ]
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Seed is still ACTIVE; rotate first"
+        }
+      }
+    }
+  },
   "/api/v1/game/config": {
     "get": {
       "summary": "Get allowed rows, risks, bet limits, and payout tables",
@@ -279,19 +516,18 @@
           "content": {
             "application/json": {
               "schema": {
-                "_schemaName": "GameConfigResponse",
                 "type": "object",
                 "properties": {
                   "rows": {
-                    "description": "Allowed rows count for a bet (8..16 inclusive).",
                     "type": "array",
+                    "description": "Allowed rows count for a bet (8..16 inclusive).",
                     "items": {
                       "type": "number"
                     }
                   },
                   "risks": {
-                    "description": "Risk levels available.",
                     "type": "array",
+                    "description": "Risk levels available.",
                     "items": {
                       "type": "object"
                     }
@@ -332,28 +568,27 @@
         "content": {
           "application/json": {
             "schema": {
-              "_schemaName": "CreateBetDto",
               "type": "object",
               "properties": {
                 "amount": {
                   "type": "string",
-                  "example": "1000000",
-                  "description": "Bet amount in minimal units. 1 credit = 1,000,000 minimal units."
+                  "description": "Bet amount in minimal units. 1 credit = 1,000,000 minimal units.",
+                  "example": "1000000"
                 },
                 "rows": {
                   "type": "number",
+                  "example": 16,
                   "minimum": 8,
-                  "maximum": 16,
-                  "example": 16
+                  "maximum": 16
                 },
                 "risk": {
                   "type": "string",
+                  "example": "LOW",
                   "enum": [
                     "LOW",
                     "MEDIUM",
                     "HIGH"
-                  ],
-                  "example": "LOW"
+                  ]
                 }
               },
               "required": [
@@ -371,11 +606,9 @@
           "content": {
             "application/json": {
               "schema": {
-                "_schemaName": "BetResponse",
                 "type": "object",
                 "properties": {
                   "seed": {
-                    "_schemaName": "BetSeedRef",
                     "type": "object",
                     "properties": {
                       "serverSeedHash": {
@@ -396,6 +629,38 @@
                       "clientSeed",
                       "nonce"
                     ]
+                  },
+                  "progressionEvents": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "object"
+                        },
+                        "missionId": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "progress": {
+                          "type": "number"
+                        },
+                        "target": {
+                          "type": "number"
+                        },
+                        "levelBefore": {
+                          "type": "number"
+                        },
+                        "levelAfter": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ]
+                    }
                   },
                   "betId": {
                     "type": "string",
@@ -494,17 +759,14 @@
           "content": {
             "application/json": {
               "schema": {
-                "_schemaName": "BetListResponse",
                 "type": "object",
                 "properties": {
                   "items": {
                     "type": "array",
                     "items": {
-                      "_schemaName": "BetResponse",
                       "type": "object",
                       "properties": {
                         "seed": {
-                          "_schemaName": "BetSeedRef",
                           "type": "object",
                           "properties": {
                             "serverSeedHash": {
@@ -525,6 +787,38 @@
                             "clientSeed",
                             "nonce"
                           ]
+                        },
+                        "progressionEvents": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "object"
+                              },
+                              "missionId": {
+                                "type": "string"
+                              },
+                              "key": {
+                                "type": "string"
+                              },
+                              "progress": {
+                                "type": "number"
+                              },
+                              "target": {
+                                "type": "number"
+                              },
+                              "levelBefore": {
+                                "type": "number"
+                              },
+                              "levelAfter": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ]
+                          }
                         },
                         "betId": {
                           "type": "string",
@@ -582,8 +876,8 @@
                   },
                   "nextCursor": {
                     "type": "string",
-                    "nullable": true,
-                    "description": "Cursor (last item id) to fetch the next page; null when no more pages."
+                    "description": "Cursor (last item id) to fetch the next page; null when no more pages.",
+                    "nullable": true
                   }
                 },
                 "required": [
@@ -616,11 +910,9 @@
           "content": {
             "application/json": {
               "schema": {
-                "_schemaName": "BetResponse",
                 "type": "object",
                 "properties": {
                   "seed": {
-                    "_schemaName": "BetSeedRef",
                     "type": "object",
                     "properties": {
                       "serverSeedHash": {
@@ -641,6 +933,38 @@
                       "clientSeed",
                       "nonce"
                     ]
+                  },
+                  "progressionEvents": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "object"
+                        },
+                        "missionId": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "progress": {
+                          "type": "number"
+                        },
+                        "target": {
+                          "type": "number"
+                        },
+                        "levelBefore": {
+                          "type": "number"
+                        },
+                        "levelAfter": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ]
+                    }
                   },
                   "betId": {
                     "type": "string",
@@ -703,6 +1027,1267 @@
         },
         "404": {
           "description": "Bet not found"
+        }
+      }
+    }
+  },
+  "/api/v1/progression/me": {
+    "get": {
+      "summary": "Get the authenticated user progression aggregate",
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "daily": {
+                    "type": "object",
+                    "properties": {
+                      "reward": {
+                        "type": "object",
+                        "properties": {
+                          "credits": {
+                            "type": "string",
+                            "description": "Credits in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                            "example": "500000000"
+                          },
+                          "xp": {
+                            "type": "number",
+                            "description": "Experience points awarded."
+                          }
+                        },
+                        "required": [
+                          "credits",
+                          "xp"
+                        ]
+                      },
+                      "canClaim": {
+                        "type": "boolean",
+                        "description": "Whether the current user can claim today's daily bonus."
+                      },
+                      "streak": {
+                        "type": "number",
+                        "description": "Current consecutive daily claim streak."
+                      },
+                      "nextClaimAt": {
+                        "type": "string",
+                        "description": "ISO 8601 timestamp when the next daily bonus window opens."
+                      }
+                    },
+                    "required": [
+                      "reward",
+                      "canClaim",
+                      "streak",
+                      "nextClaimAt"
+                    ]
+                  },
+                  "missions": {
+                    "type": "object",
+                    "properties": {
+                      "daily": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "creditReward": {
+                              "type": "string",
+                              "description": "Credits in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                              "example": "500000000"
+                            },
+                            "id": {
+                              "type": "string",
+                              "description": "User mission progress row id.",
+                              "nullable": true
+                            },
+                            "key": {
+                              "type": "string",
+                              "description": "Stable mission key."
+                            },
+                            "type": {
+                              "type": "object",
+                              "description": "Mission cadence."
+                            },
+                            "title": {
+                              "type": "string",
+                              "description": "User-facing mission title."
+                            },
+                            "description": {
+                              "type": "string",
+                              "description": "User-facing mission description."
+                            },
+                            "periodKey": {
+                              "type": "string",
+                              "description": "UTC period key for daily missions, or \"starter\" for starter missions."
+                            },
+                            "target": {
+                              "type": "number",
+                              "description": "Required progress to complete the mission."
+                            },
+                            "progress": {
+                              "type": "number",
+                              "description": "Current progress toward the target."
+                            },
+                            "status": {
+                              "type": "object",
+                              "description": "Current mission state."
+                            },
+                            "xpReward": {
+                              "type": "number",
+                              "description": "Experience points awarded by the mission."
+                            },
+                            "claimable": {
+                              "type": "boolean",
+                              "description": "Whether this mission is complete and not yet claimed."
+                            },
+                            "completedAt": {
+                              "type": "string",
+                              "description": "ISO 8601 completion timestamp, or null while incomplete.",
+                              "nullable": true
+                            },
+                            "claimedAt": {
+                              "type": "string",
+                              "description": "ISO 8601 claim timestamp, or null while unclaimed.",
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "creditReward",
+                            "id",
+                            "key",
+                            "type",
+                            "title",
+                            "description",
+                            "periodKey",
+                            "target",
+                            "progress",
+                            "status",
+                            "xpReward",
+                            "claimable",
+                            "completedAt",
+                            "claimedAt"
+                          ]
+                        }
+                      },
+                      "starter": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "creditReward": {
+                              "type": "string",
+                              "description": "Credits in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                              "example": "500000000"
+                            },
+                            "id": {
+                              "type": "string",
+                              "description": "User mission progress row id.",
+                              "nullable": true
+                            },
+                            "key": {
+                              "type": "string",
+                              "description": "Stable mission key."
+                            },
+                            "type": {
+                              "type": "object",
+                              "description": "Mission cadence."
+                            },
+                            "title": {
+                              "type": "string",
+                              "description": "User-facing mission title."
+                            },
+                            "description": {
+                              "type": "string",
+                              "description": "User-facing mission description."
+                            },
+                            "periodKey": {
+                              "type": "string",
+                              "description": "UTC period key for daily missions, or \"starter\" for starter missions."
+                            },
+                            "target": {
+                              "type": "number",
+                              "description": "Required progress to complete the mission."
+                            },
+                            "progress": {
+                              "type": "number",
+                              "description": "Current progress toward the target."
+                            },
+                            "status": {
+                              "type": "object",
+                              "description": "Current mission state."
+                            },
+                            "xpReward": {
+                              "type": "number",
+                              "description": "Experience points awarded by the mission."
+                            },
+                            "claimable": {
+                              "type": "boolean",
+                              "description": "Whether this mission is complete and not yet claimed."
+                            },
+                            "completedAt": {
+                              "type": "string",
+                              "description": "ISO 8601 completion timestamp, or null while incomplete.",
+                              "nullable": true
+                            },
+                            "claimedAt": {
+                              "type": "string",
+                              "description": "ISO 8601 claim timestamp, or null while unclaimed.",
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "creditReward",
+                            "id",
+                            "key",
+                            "type",
+                            "title",
+                            "description",
+                            "periodKey",
+                            "target",
+                            "progress",
+                            "status",
+                            "xpReward",
+                            "claimable",
+                            "completedAt",
+                            "claimedAt"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "daily",
+                      "starter"
+                    ]
+                  },
+                  "level": {
+                    "type": "number",
+                    "description": "Current progression level."
+                  },
+                  "xp": {
+                    "type": "number",
+                    "description": "Current experience points."
+                  },
+                  "xpForCurrentLevel": {
+                    "type": "number",
+                    "description": "XP required to reach the current level."
+                  },
+                  "xpForNextLevel": {
+                    "type": "number",
+                    "description": "XP required to reach the next level."
+                  },
+                  "xpIntoCurrentLevel": {
+                    "type": "number",
+                    "description": "XP earned since reaching the current level."
+                  }
+                },
+                "required": [
+                  "daily",
+                  "missions",
+                  "level",
+                  "xp",
+                  "xpForCurrentLevel",
+                  "xpForNextLevel",
+                  "xpIntoCurrentLevel"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/progression/daily/claim": {
+    "post": {
+      "summary": "Claim the authenticated user daily bonus",
+      "parameters": [],
+      "responses": {
+        "201": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reward": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string",
+                        "description": "Reward source that produced this claim.",
+                        "example": "DAILY_BONUS",
+                        "enum": [
+                          "DAILY_BONUS",
+                          "MISSION"
+                        ]
+                      },
+                      "missionId": {
+                        "type": "string",
+                        "description": "Claimed mission progress row id, for mission rewards."
+                      },
+                      "missionKey": {
+                        "type": "string",
+                        "description": "Claimed mission key, for mission rewards."
+                      },
+                      "credits": {
+                        "type": "string",
+                        "description": "Credits in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                        "example": "500000000"
+                      },
+                      "balanceAfter": {
+                        "type": "string",
+                        "description": "User balance after applying this reward. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                        "example": "10500000000"
+                      },
+                      "sourceKey": {
+                        "type": "string",
+                        "description": "Concrete period or mission key used for idempotency."
+                      },
+                      "periodKey": {
+                        "type": "string",
+                        "description": "UTC period key for the claim."
+                      },
+                      "xp": {
+                        "type": "number",
+                        "description": "Experience points awarded."
+                      },
+                      "levelBefore": {
+                        "type": "number",
+                        "description": "User level before applying the reward XP."
+                      },
+                      "levelAfter": {
+                        "type": "number",
+                        "description": "User level after applying the reward XP."
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "credits",
+                      "balanceAfter",
+                      "sourceKey",
+                      "periodKey",
+                      "xp",
+                      "levelBefore",
+                      "levelAfter"
+                    ]
+                  },
+                  "progression": {
+                    "type": "object",
+                    "properties": {
+                      "daily": {
+                        "type": "object",
+                        "properties": {
+                          "reward": {
+                            "type": "object",
+                            "properties": {
+                              "credits": {
+                                "type": "string",
+                                "description": "Credits in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                                "example": "500000000"
+                              },
+                              "xp": {
+                                "type": "number",
+                                "description": "Experience points awarded."
+                              }
+                            },
+                            "required": [
+                              "credits",
+                              "xp"
+                            ]
+                          },
+                          "canClaim": {
+                            "type": "boolean",
+                            "description": "Whether the current user can claim today's daily bonus."
+                          },
+                          "streak": {
+                            "type": "number",
+                            "description": "Current consecutive daily claim streak."
+                          },
+                          "nextClaimAt": {
+                            "type": "string",
+                            "description": "ISO 8601 timestamp when the next daily bonus window opens."
+                          }
+                        },
+                        "required": [
+                          "reward",
+                          "canClaim",
+                          "streak",
+                          "nextClaimAt"
+                        ]
+                      },
+                      "missions": {
+                        "type": "object",
+                        "properties": {
+                          "daily": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "creditReward": {
+                                  "type": "string",
+                                  "description": "Credits in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                                  "example": "500000000"
+                                },
+                                "id": {
+                                  "type": "string",
+                                  "description": "User mission progress row id.",
+                                  "nullable": true
+                                },
+                                "key": {
+                                  "type": "string",
+                                  "description": "Stable mission key."
+                                },
+                                "type": {
+                                  "type": "object",
+                                  "description": "Mission cadence."
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "description": "User-facing mission title."
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "description": "User-facing mission description."
+                                },
+                                "periodKey": {
+                                  "type": "string",
+                                  "description": "UTC period key for daily missions, or \"starter\" for starter missions."
+                                },
+                                "target": {
+                                  "type": "number",
+                                  "description": "Required progress to complete the mission."
+                                },
+                                "progress": {
+                                  "type": "number",
+                                  "description": "Current progress toward the target."
+                                },
+                                "status": {
+                                  "type": "object",
+                                  "description": "Current mission state."
+                                },
+                                "xpReward": {
+                                  "type": "number",
+                                  "description": "Experience points awarded by the mission."
+                                },
+                                "claimable": {
+                                  "type": "boolean",
+                                  "description": "Whether this mission is complete and not yet claimed."
+                                },
+                                "completedAt": {
+                                  "type": "string",
+                                  "description": "ISO 8601 completion timestamp, or null while incomplete.",
+                                  "nullable": true
+                                },
+                                "claimedAt": {
+                                  "type": "string",
+                                  "description": "ISO 8601 claim timestamp, or null while unclaimed.",
+                                  "nullable": true
+                                }
+                              },
+                              "required": [
+                                "creditReward",
+                                "id",
+                                "key",
+                                "type",
+                                "title",
+                                "description",
+                                "periodKey",
+                                "target",
+                                "progress",
+                                "status",
+                                "xpReward",
+                                "claimable",
+                                "completedAt",
+                                "claimedAt"
+                              ]
+                            }
+                          },
+                          "starter": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "creditReward": {
+                                  "type": "string",
+                                  "description": "Credits in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                                  "example": "500000000"
+                                },
+                                "id": {
+                                  "type": "string",
+                                  "description": "User mission progress row id.",
+                                  "nullable": true
+                                },
+                                "key": {
+                                  "type": "string",
+                                  "description": "Stable mission key."
+                                },
+                                "type": {
+                                  "type": "object",
+                                  "description": "Mission cadence."
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "description": "User-facing mission title."
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "description": "User-facing mission description."
+                                },
+                                "periodKey": {
+                                  "type": "string",
+                                  "description": "UTC period key for daily missions, or \"starter\" for starter missions."
+                                },
+                                "target": {
+                                  "type": "number",
+                                  "description": "Required progress to complete the mission."
+                                },
+                                "progress": {
+                                  "type": "number",
+                                  "description": "Current progress toward the target."
+                                },
+                                "status": {
+                                  "type": "object",
+                                  "description": "Current mission state."
+                                },
+                                "xpReward": {
+                                  "type": "number",
+                                  "description": "Experience points awarded by the mission."
+                                },
+                                "claimable": {
+                                  "type": "boolean",
+                                  "description": "Whether this mission is complete and not yet claimed."
+                                },
+                                "completedAt": {
+                                  "type": "string",
+                                  "description": "ISO 8601 completion timestamp, or null while incomplete.",
+                                  "nullable": true
+                                },
+                                "claimedAt": {
+                                  "type": "string",
+                                  "description": "ISO 8601 claim timestamp, or null while unclaimed.",
+                                  "nullable": true
+                                }
+                              },
+                              "required": [
+                                "creditReward",
+                                "id",
+                                "key",
+                                "type",
+                                "title",
+                                "description",
+                                "periodKey",
+                                "target",
+                                "progress",
+                                "status",
+                                "xpReward",
+                                "claimable",
+                                "completedAt",
+                                "claimedAt"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "daily",
+                          "starter"
+                        ]
+                      },
+                      "level": {
+                        "type": "number",
+                        "description": "Current progression level."
+                      },
+                      "xp": {
+                        "type": "number",
+                        "description": "Current experience points."
+                      },
+                      "xpForCurrentLevel": {
+                        "type": "number",
+                        "description": "XP required to reach the current level."
+                      },
+                      "xpForNextLevel": {
+                        "type": "number",
+                        "description": "XP required to reach the next level."
+                      },
+                      "xpIntoCurrentLevel": {
+                        "type": "number",
+                        "description": "XP earned since reaching the current level."
+                      }
+                    },
+                    "required": [
+                      "daily",
+                      "missions",
+                      "level",
+                      "xp",
+                      "xpForCurrentLevel",
+                      "xpForNextLevel",
+                      "xpIntoCurrentLevel"
+                    ]
+                  }
+                },
+                "required": [
+                  "reward",
+                  "progression"
+                ]
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Daily bonus already claimed for the current UTC period"
+        }
+      }
+    }
+  },
+  "/api/v1/progression/missions/{id}/claim": {
+    "post": {
+      "summary": "Claim a completed mission reward",
+      "parameters": [
+        {
+          "name": "id",
+          "required": true,
+          "in": "path",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reward": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string",
+                        "description": "Reward source that produced this claim.",
+                        "example": "DAILY_BONUS",
+                        "enum": [
+                          "DAILY_BONUS",
+                          "MISSION"
+                        ]
+                      },
+                      "missionId": {
+                        "type": "string",
+                        "description": "Claimed mission progress row id, for mission rewards."
+                      },
+                      "missionKey": {
+                        "type": "string",
+                        "description": "Claimed mission key, for mission rewards."
+                      },
+                      "credits": {
+                        "type": "string",
+                        "description": "Credits in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                        "example": "500000000"
+                      },
+                      "balanceAfter": {
+                        "type": "string",
+                        "description": "User balance after applying this reward. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                        "example": "10500000000"
+                      },
+                      "sourceKey": {
+                        "type": "string",
+                        "description": "Concrete period or mission key used for idempotency."
+                      },
+                      "periodKey": {
+                        "type": "string",
+                        "description": "UTC period key for the claim."
+                      },
+                      "xp": {
+                        "type": "number",
+                        "description": "Experience points awarded."
+                      },
+                      "levelBefore": {
+                        "type": "number",
+                        "description": "User level before applying the reward XP."
+                      },
+                      "levelAfter": {
+                        "type": "number",
+                        "description": "User level after applying the reward XP."
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "credits",
+                      "balanceAfter",
+                      "sourceKey",
+                      "periodKey",
+                      "xp",
+                      "levelBefore",
+                      "levelAfter"
+                    ]
+                  },
+                  "progression": {
+                    "type": "object",
+                    "properties": {
+                      "daily": {
+                        "type": "object",
+                        "properties": {
+                          "reward": {
+                            "type": "object",
+                            "properties": {
+                              "credits": {
+                                "type": "string",
+                                "description": "Credits in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                                "example": "500000000"
+                              },
+                              "xp": {
+                                "type": "number",
+                                "description": "Experience points awarded."
+                              }
+                            },
+                            "required": [
+                              "credits",
+                              "xp"
+                            ]
+                          },
+                          "canClaim": {
+                            "type": "boolean",
+                            "description": "Whether the current user can claim today's daily bonus."
+                          },
+                          "streak": {
+                            "type": "number",
+                            "description": "Current consecutive daily claim streak."
+                          },
+                          "nextClaimAt": {
+                            "type": "string",
+                            "description": "ISO 8601 timestamp when the next daily bonus window opens."
+                          }
+                        },
+                        "required": [
+                          "reward",
+                          "canClaim",
+                          "streak",
+                          "nextClaimAt"
+                        ]
+                      },
+                      "missions": {
+                        "type": "object",
+                        "properties": {
+                          "daily": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "creditReward": {
+                                  "type": "string",
+                                  "description": "Credits in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                                  "example": "500000000"
+                                },
+                                "id": {
+                                  "type": "string",
+                                  "description": "User mission progress row id.",
+                                  "nullable": true
+                                },
+                                "key": {
+                                  "type": "string",
+                                  "description": "Stable mission key."
+                                },
+                                "type": {
+                                  "type": "object",
+                                  "description": "Mission cadence."
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "description": "User-facing mission title."
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "description": "User-facing mission description."
+                                },
+                                "periodKey": {
+                                  "type": "string",
+                                  "description": "UTC period key for daily missions, or \"starter\" for starter missions."
+                                },
+                                "target": {
+                                  "type": "number",
+                                  "description": "Required progress to complete the mission."
+                                },
+                                "progress": {
+                                  "type": "number",
+                                  "description": "Current progress toward the target."
+                                },
+                                "status": {
+                                  "type": "object",
+                                  "description": "Current mission state."
+                                },
+                                "xpReward": {
+                                  "type": "number",
+                                  "description": "Experience points awarded by the mission."
+                                },
+                                "claimable": {
+                                  "type": "boolean",
+                                  "description": "Whether this mission is complete and not yet claimed."
+                                },
+                                "completedAt": {
+                                  "type": "string",
+                                  "description": "ISO 8601 completion timestamp, or null while incomplete.",
+                                  "nullable": true
+                                },
+                                "claimedAt": {
+                                  "type": "string",
+                                  "description": "ISO 8601 claim timestamp, or null while unclaimed.",
+                                  "nullable": true
+                                }
+                              },
+                              "required": [
+                                "creditReward",
+                                "id",
+                                "key",
+                                "type",
+                                "title",
+                                "description",
+                                "periodKey",
+                                "target",
+                                "progress",
+                                "status",
+                                "xpReward",
+                                "claimable",
+                                "completedAt",
+                                "claimedAt"
+                              ]
+                            }
+                          },
+                          "starter": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "creditReward": {
+                                  "type": "string",
+                                  "description": "Credits in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                                  "example": "500000000"
+                                },
+                                "id": {
+                                  "type": "string",
+                                  "description": "User mission progress row id.",
+                                  "nullable": true
+                                },
+                                "key": {
+                                  "type": "string",
+                                  "description": "Stable mission key."
+                                },
+                                "type": {
+                                  "type": "object",
+                                  "description": "Mission cadence."
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "description": "User-facing mission title."
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "description": "User-facing mission description."
+                                },
+                                "periodKey": {
+                                  "type": "string",
+                                  "description": "UTC period key for daily missions, or \"starter\" for starter missions."
+                                },
+                                "target": {
+                                  "type": "number",
+                                  "description": "Required progress to complete the mission."
+                                },
+                                "progress": {
+                                  "type": "number",
+                                  "description": "Current progress toward the target."
+                                },
+                                "status": {
+                                  "type": "object",
+                                  "description": "Current mission state."
+                                },
+                                "xpReward": {
+                                  "type": "number",
+                                  "description": "Experience points awarded by the mission."
+                                },
+                                "claimable": {
+                                  "type": "boolean",
+                                  "description": "Whether this mission is complete and not yet claimed."
+                                },
+                                "completedAt": {
+                                  "type": "string",
+                                  "description": "ISO 8601 completion timestamp, or null while incomplete.",
+                                  "nullable": true
+                                },
+                                "claimedAt": {
+                                  "type": "string",
+                                  "description": "ISO 8601 claim timestamp, or null while unclaimed.",
+                                  "nullable": true
+                                }
+                              },
+                              "required": [
+                                "creditReward",
+                                "id",
+                                "key",
+                                "type",
+                                "title",
+                                "description",
+                                "periodKey",
+                                "target",
+                                "progress",
+                                "status",
+                                "xpReward",
+                                "claimable",
+                                "completedAt",
+                                "claimedAt"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "daily",
+                          "starter"
+                        ]
+                      },
+                      "level": {
+                        "type": "number",
+                        "description": "Current progression level."
+                      },
+                      "xp": {
+                        "type": "number",
+                        "description": "Current experience points."
+                      },
+                      "xpForCurrentLevel": {
+                        "type": "number",
+                        "description": "XP required to reach the current level."
+                      },
+                      "xpForNextLevel": {
+                        "type": "number",
+                        "description": "XP required to reach the next level."
+                      },
+                      "xpIntoCurrentLevel": {
+                        "type": "number",
+                        "description": "XP earned since reaching the current level."
+                      }
+                    },
+                    "required": [
+                      "daily",
+                      "missions",
+                      "level",
+                      "xp",
+                      "xpForCurrentLevel",
+                      "xpForNextLevel",
+                      "xpIntoCurrentLevel"
+                    ]
+                  }
+                },
+                "required": [
+                  "reward",
+                  "progression"
+                ]
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Mission not found"
+        },
+        "409": {
+          "description": "Mission is incomplete or reward was already claimed"
+        }
+      }
+    }
+  },
+  "/api/v1/profile/me": {
+    "get": {
+      "summary": "Get the authenticated player profile",
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "balance": {
+                    "type": "string",
+                    "description": "Balance in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                    "example": "10000000000"
+                  },
+                  "progression": {
+                    "type": "object",
+                    "properties": {
+                      "level": {
+                        "type": "number",
+                        "description": "Current progression level."
+                      },
+                      "xp": {
+                        "type": "number",
+                        "description": "Current experience points."
+                      },
+                      "xpForCurrentLevel": {
+                        "type": "number",
+                        "description": "XP required to reach the current level."
+                      },
+                      "xpForNextLevel": {
+                        "type": "number",
+                        "description": "XP required to reach the next level."
+                      },
+                      "xpIntoCurrentLevel": {
+                        "type": "number",
+                        "description": "XP earned since reaching the current level."
+                      },
+                      "dailyStreak": {
+                        "type": "number",
+                        "description": "Consecutive daily claims."
+                      }
+                    },
+                    "required": [
+                      "level",
+                      "xp",
+                      "xpForCurrentLevel",
+                      "xpForNextLevel",
+                      "xpIntoCurrentLevel",
+                      "dailyStreak"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "description": "Unique user id (UUID v4)."
+                  },
+                  "email": {
+                    "type": "string",
+                    "description": "Email used at registration."
+                  },
+                  "nickname": {
+                    "type": "string",
+                    "description": "Public display name."
+                  },
+                  "avatarUrl": {
+                    "type": "string",
+                    "description": "Public avatar URL, or null before upload.",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "balance",
+                  "progression",
+                  "id",
+                  "email",
+                  "nickname",
+                  "avatarUrl"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "patch": {
+      "summary": "Update the authenticated player profile",
+      "parameters": [],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "nickname": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 20,
+                  "pattern": "/^[A-Za-z0-9_]+$/"
+                }
+              },
+              "required": [
+                "nickname"
+              ]
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "balance": {
+                    "type": "string",
+                    "description": "Balance in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                    "example": "10000000000"
+                  },
+                  "progression": {
+                    "type": "object",
+                    "properties": {
+                      "level": {
+                        "type": "number",
+                        "description": "Current progression level."
+                      },
+                      "xp": {
+                        "type": "number",
+                        "description": "Current experience points."
+                      },
+                      "xpForCurrentLevel": {
+                        "type": "number",
+                        "description": "XP required to reach the current level."
+                      },
+                      "xpForNextLevel": {
+                        "type": "number",
+                        "description": "XP required to reach the next level."
+                      },
+                      "xpIntoCurrentLevel": {
+                        "type": "number",
+                        "description": "XP earned since reaching the current level."
+                      },
+                      "dailyStreak": {
+                        "type": "number",
+                        "description": "Consecutive daily claims."
+                      }
+                    },
+                    "required": [
+                      "level",
+                      "xp",
+                      "xpForCurrentLevel",
+                      "xpForNextLevel",
+                      "xpIntoCurrentLevel",
+                      "dailyStreak"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "description": "Unique user id (UUID v4)."
+                  },
+                  "email": {
+                    "type": "string",
+                    "description": "Email used at registration."
+                  },
+                  "nickname": {
+                    "type": "string",
+                    "description": "Public display name."
+                  },
+                  "avatarUrl": {
+                    "type": "string",
+                    "description": "Public avatar URL, or null before upload.",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "balance",
+                  "progression",
+                  "id",
+                  "email",
+                  "nickname",
+                  "avatarUrl"
+                ]
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid nickname"
+        },
+        "409": {
+          "description": "Nickname already taken"
+        }
+      }
+    }
+  },
+  "/api/v1/profile/avatar": {
+    "post": {
+      "summary": "Upload the authenticated player avatar",
+      "parameters": [],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {}
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "balance": {
+                    "type": "string",
+                    "description": "Balance in minimal units. Serialized as string because it can exceed Number.MAX_SAFE_INTEGER.",
+                    "example": "10000000000"
+                  },
+                  "progression": {
+                    "type": "object",
+                    "properties": {
+                      "level": {
+                        "type": "number",
+                        "description": "Current progression level."
+                      },
+                      "xp": {
+                        "type": "number",
+                        "description": "Current experience points."
+                      },
+                      "xpForCurrentLevel": {
+                        "type": "number",
+                        "description": "XP required to reach the current level."
+                      },
+                      "xpForNextLevel": {
+                        "type": "number",
+                        "description": "XP required to reach the next level."
+                      },
+                      "xpIntoCurrentLevel": {
+                        "type": "number",
+                        "description": "XP earned since reaching the current level."
+                      },
+                      "dailyStreak": {
+                        "type": "number",
+                        "description": "Consecutive daily claims."
+                      }
+                    },
+                    "required": [
+                      "level",
+                      "xp",
+                      "xpForCurrentLevel",
+                      "xpForNextLevel",
+                      "xpIntoCurrentLevel",
+                      "dailyStreak"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "description": "Unique user id (UUID v4)."
+                  },
+                  "email": {
+                    "type": "string",
+                    "description": "Email used at registration."
+                  },
+                  "nickname": {
+                    "type": "string",
+                    "description": "Public display name."
+                  },
+                  "avatarUrl": {
+                    "type": "string",
+                    "description": "Public avatar URL, or null before upload.",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "balance",
+                  "progression",
+                  "id",
+                  "email",
+                  "nickname",
+                  "avatarUrl"
+                ]
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid or missing avatar image"
+        },
+        "502": {
+          "description": "Avatar storage unavailable"
         }
       }
     }

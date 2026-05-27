@@ -1,10 +1,11 @@
 import { TokensResponse } from "@/types/auth";
-import { 
-  API_BASE_URL, 
-  ACCESS_TOKEN_KEY, 
-  REFRESH_TOKEN_KEY, 
-  LOGIN_PATH, 
-  REFRESH_ENDPOINT 
+import {
+  API_BASE_URL,
+  ACCESS_TOKEN_KEY,
+  REFRESH_TOKEN_KEY,
+  LOGIN_PATH,
+  REFRESH_ENDPOINT,
+  ERROR_MESSAGES,
 } from "./constants";
 const CONTENT_TYPE_HEADER = "Content-Type";
 const APP_JSON = "application/json";
@@ -131,7 +132,7 @@ const executeRequest = async <T>(endpoint: string, options: FetchOptions = {}): 
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => null);
-    throw new Error(errorData?.message || `Request failed with status ${response.status}`);
+    throw new Error(errorData?.message || `${ERROR_MESSAGES.REQUEST_FAILED} ${response.status}`);
   }
 
   if (response.status === HTTP_NO_CONTENT) {

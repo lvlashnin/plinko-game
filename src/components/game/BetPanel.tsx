@@ -3,7 +3,8 @@
 import React from "react";
 import { CirclePlus, Settings, Loader2 } from "lucide-react";
 import { formatCredits } from "@/lib/utils";
-import { useBetPanel } from "@/hooks/useBetPanel";
+import { useBetPanel } from "@/hooks/game/useBetPanel";
+import { useBalanceQuery } from "@/hooks/game/useBalanceQuery";
 import {
   UI_STRINGS,
   MIN_ROWS,
@@ -13,6 +14,7 @@ import {
   BET_ADJUST_MAX,
   RISK_LEVELS,
 } from "@/lib/constants";
+import { RISK_ACTIVE_STYLES, ACTION_BUTTON_STYLES } from "@/lib/constants/bet-panel";
 import { useGameStore } from "@/lib/store/useGameStore";
 
 // Memoize lucide icons to avoid re-creation/re-rendering on parent render
@@ -20,23 +22,16 @@ const MemoizedCirclePlus = React.memo(CirclePlus);
 const MemoizedSettings = React.memo(Settings);
 const MemoizedLoader2 = React.memo(Loader2);
 
-// Standalone component subscribing to balance to isolate its high-frequency updates
+// Standalone component reading balance from TanStack Query to isolate its updates
 const BetPanelBalance: React.FC = () => {
-  const balance = useGameStore((state) => state.balance);
-  const isBalanceLoaded = useGameStore((state) => state.isBalanceLoaded);
+  const { balance } = useBalanceQuery();
 
   return (
     <div className="flex items-center gap-1.5 text-[#f9fafb] min-w-[70px] justify-end h-5">
-      {isBalanceLoaded ? (
-        <>
-          <span className="w-2 h-2 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]" />
-          <span className="font-semibold text-xs text-gray-300">
-            {formatCredits(balance)}
-          </span>
-        </>
-      ) : (
-        <MemoizedLoader2 className="h-3.5 w-3.5 animate-spin text-[#10b981]" />
-      )}
+      <span className="w-2 h-2 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]" />
+      <span className="font-semibold text-xs text-gray-300">
+        {formatCredits(balance)}
+      </span>
     </div>
   );
 };
@@ -151,12 +146,7 @@ export const BetPanel: React.FC = () => {
           <div className="grid grid-cols-3 gap-2">
             {RISK_LEVELS.map((level) => {
               const isActive = risk === level;
-              const activeStyles =
-                level === "low"
-                  ? "border-[#10b981] text-[#10b981] bg-[#10b981]/5 shadow-[0_0_12px_rgba(16,185,129,0.1)]"
-                  : level === "medium"
-                  ? "border-[#eab308] text-[#eab308] bg-[#eab308]/5 shadow-[0_0_12px_rgba(234,179,8,0.1)]"
-                  : "border-[#ef4444] text-[#ef4444] bg-[#ef4444]/5 shadow-[0_0_12px_rgba(239,68,68,0.1)]";
+              const activeStyles = RISK_ACTIVE_STYLES[level];
 
               return (
                 <button
@@ -254,8 +244,8 @@ export const BetPanel: React.FC = () => {
           disabled={mode === "manual" && isManualDisabled}
           className={`w-full mt-2 rounded-[8px] py-3 text-center text-[18px] leading-[28px] font-bold text-white transition-all duration-200 cursor-pointer shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)] disabled:opacity-50 disabled:cursor-not-allowed tracking-[-0.439453px] flex-none self-stretch flex-grow-0 flex items-center justify-center gap-2 ${
             isPlaying && mode === "auto"
-              ? "bg-gradient-to-r from-[#FB2C36] to-[#E7000B] hover:brightness-110 active:scale-[0.98]"
-              : "bg-gradient-to-r from-[#00C950] to-[#009966] hover:brightness-110 active:scale-[0.98]"
+              ? ACTION_BUTTON_STYLES.STOP
+              : ACTION_BUTTON_STYLES.BET
           }`}
         >
           {mode === "manual" && (isPlaying || isAnimating) && (

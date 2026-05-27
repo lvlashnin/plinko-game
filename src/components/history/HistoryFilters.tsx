@@ -1,5 +1,6 @@
 import React from "react";
 import { SlidersHorizontal, Layers } from "lucide-react";
+import { UI_STRINGS } from "@/lib/constants";
 
 // Memoize lucide icons to avoid re-creation/re-rendering on parent render
 const MemoizedSlidersHorizontal = React.memo(SlidersHorizontal);
@@ -19,35 +20,35 @@ export const HistoryFilters: React.FC<HistoryFiltersProps> = ({
   onRowsChange,
 }) => {
   return (
-    <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center bg-[#111928] p-5 rounded-2xl border border-[#1f2a37]/80">
+    <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center bg-game-surface p-5 rounded-2xl border border-game-border/80">
       <div className="flex flex-col gap-1.5 w-full sm:w-[200px]">
         <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest flex items-center gap-1.5">
-          <MemoizedSlidersHorizontal className="h-3.5 w-3.5 text-[#10b981]" />
-          Risk Level
+          <MemoizedSlidersHorizontal className="h-3.5 w-3.5 text-primary" />
+          {UI_STRINGS.RISK_LEVEL}
         </label>
         <select
           value={selectedRisk}
           onChange={(e) => onRiskChange(e.target.value)}
-          className="w-full bg-[#0b0f19] border border-[#1f2a37] text-xs font-semibold text-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[#10b981] transition-colors cursor-pointer select-none"
+          className="w-full bg-game-bg border border-game-border text-xs font-semibold text-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-colors cursor-pointer select-none"
         >
-          <option value="all">All Risks</option>
-          <option value="low">Low Risk</option>
-          <option value="medium">Medium Risk</option>
-          <option value="high">High Risk</option>
+          <option value="all">{UI_STRINGS.ALL_RISKS}</option>
+          <option value="low">{UI_STRINGS.LOW_RISK}</option>
+          <option value="medium">{UI_STRINGS.MEDIUM_RISK}</option>
+          <option value="high">{UI_STRINGS.HIGH_RISK}</option>
         </select>
       </div>
 
       <div className="flex flex-col gap-1.5 w-full sm:w-[200px]">
         <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest flex items-center gap-1.5">
-          <MemoizedLayers className="h-3.5 w-3.5 text-[#10b981]" />
-          Rows / Pins
+          <MemoizedLayers className="h-3.5 w-3.5 text-primary" />
+          {UI_STRINGS.ROWS_PINS}
         </label>
         <select
           value={selectedRows}
           onChange={(e) => onRowsChange(e.target.value)}
-          className="w-full bg-[#0b0f19] border border-[#1f2a37] text-xs font-semibold text-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[#10b981] transition-colors cursor-pointer select-none"
+          className="w-full bg-game-bg border border-game-border text-xs font-semibold text-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-colors cursor-pointer select-none"
         >
-          <option value="all">All Rows</option>
+          <option value="all">{UI_STRINGS.ALL_ROWS}</option>
           <option value="8">8 Rows</option>
           <option value="9">9 Rows</option>
           <option value="10">10 Rows</option>

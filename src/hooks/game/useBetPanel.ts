@@ -1,15 +1,24 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useGameStore, GameMode, RiskLevel, PlinkoBall } from "@/lib/store/useGameStore";
+import { useQueryClient } from "@tanstack/react-query";
+import { useGameStore } from "@/lib/store/useGameStore";
+import type { GameMode, RiskLevel } from "@/types/game";
 import { formatCredits, parseCredits } from "@/lib/utils";
-import { apiClient } from "@/lib/api";
 import {
   AUTO_BET_INTERVAL_MS,
-  ROUND_DECIMALS,
-  BETS_ENDPOINT,
   ERROR_MESSAGES,
+  BET_ADJUST_HALF,
+  BET_ADJUST_DOUBLE,
+  BET_ADJUST_MAX,
 } from "@/lib/constants";
+import { USER_ME_KEY } from "@/lib/constants/query-keys";
+import { useBalanceQuery } from "./useBalanceQuery";
+import { useGameConfigQuery } from "./useGameConfigQuery";
+import { useBetValidation } from "./useBetValidation";
+import { usePlaceBetMutation } from "./usePlaceBetMutation";
+
+type BalanceData = { balance: string };
 
 export const useBetPanel = () => {
   const mode = useGameStore((state) => state.mode);
@@ -20,8 +29,6 @@ export const useBetPanel = () => {
   const stopOnProfit = useGameStore((state) => state.stopOnProfit);
   const stopOnLoss = useGameStore((state) => state.stopOnLoss);
   const isPlaying = useGameStore((state) => state.isPlaying);
-  const isAnimating = useGameStore((state) => state.balls.length > 0);
-  const config = useGameStore((state) => state.config);
 
   const setMode = useGameStore((state) => state.setMode);
   const setBetAmount = useGameStore((state) => state.setBetAmount);
@@ -31,8 +38,17 @@ export const useBetPanel = () => {
   const setStopOnProfit = useGameStore((state) => state.setStopOnProfit);
   const setStopOnLoss = useGameStore((state) => state.setStopOnLoss);
   const setIsPlaying = useGameStore((state) => state.setIsPlaying);
-  const addBall = useGameStore((state) => state.addBall);
-  const setBalance = useGameStore((state) => state.setBalance);
+
+  const queryClient = useQueryClient();
+  const { balance } = useBalanceQuery();
+  const { config } = useGameConfigQuery();
+  const placeBet = usePlaceBetMutation();
+
+  const isPending = placeBet.isPending;
+  // Interim animation flag: while a bet request is in flight the panel is busy.
+  // Promt 5 will source real animation state from the canvas (balls left the store).
+  const isAnimating = isPending;
+  const validationError = useBetValidation(betAmount, balance);
 
   const [localAutoCount, setLocalAutoCount] = useState<number>(autoBetsCount);
   const autoBetsLeftRef = useRef<number>(0);
@@ -45,6 +61,9 @@ export const useBetPanel = () => {
     setLocalAutoCount(autoBetsCount);
   }, [autoBetsCount]);
 
+  const readBalance = (): string =>
+    queryClient.getQueryData<BalanceData>(USER_ME_KEY)?.balance ?? balance;
+
   const handleBetAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     if (val === "" || /^\d*\.?\d*$/.test(val)) {
@@ -53,15 +72,14 @@ export const useBetPanel = () => {
   };
 
   const adjustBetAmount = (multiplier: number) => {
-    const parsed = parseFloat(betAmount) || 0;
-    if (multiplier === 0.5) {
-      setBetAmount((parsed * 0.5).toFixed(ROUND_DECIMALS));
-    } else if (multiplier === 2) {
-      setBetAmount((parsed * 2).toFixed(ROUND_DECIMALS));
-    } else if (multiplier === -1) {
-      const currentBalance = useGameStore.getState().balance;
-      const totalBalanceCredits = parseFloat(formatCredits(currentBalance).replace(/,/g, "")) || 0;
-      setBetAmount(totalBalanceCredits.toFixed(ROUND_DECIMALS));
+    const currentUnits = parseCredits(betAmount);
+    const toBetString = (units: bigint) => formatCredits(units.toString()).replace(/,/g, "");
+    if (multiplier === BET_ADJUST_HALF) {
+      setBetAmount(toBetString(currentUnits / 2n));
+    } else if (multiplier === BET_ADJUST_DOUBLE) {
+      setBetAmount(toBetString(currentUnits * 2n));
+    } else if (multiplier === BET_ADJUST_MAX) {
+      setBetAmount(toBetString(BigInt(readBalance())));
     }
   };
 
@@ -102,10 +120,9 @@ export const useBetPanel = () => {
     }
   };
 
-  const executeSingleBet = async (): Promise<boolean> => {
+  const submit = async (): Promise<boolean> => {
     const betAmountBigInt = parseCredits(betAmount);
-    const currentBalance = useGameStore.getState().balance;
-    const balanceBigInt = BigInt(currentBalance);
+    const currentBalance = readBalance();
 
     if (config) {
       const minBetBigInt = BigInt(config.minBet);
@@ -114,56 +131,21 @@ export const useBetPanel = () => {
         alert(`${ERROR_MESSAGES.INVALID_BET_LIMITS} (${formatCredits(config.minBet)} - ${formatCredits(config.maxBet)} credits)`);
         return false;
       }
-    } else {
-      if (betAmountBigInt <= 0n) {
-        alert(ERROR_MESSAGES.INVALID_BET_AMOUNT);
-        return false;
-      }
     }
 
-    if (betAmountBigInt > balanceBigInt) {
-      alert(ERROR_MESSAGES.INSUFFICIENT_BALANCE);
+    const error = useBetValidation(betAmount, currentBalance);
+    if (error) {
+      alert(error);
       return false;
     }
 
     try {
-      const temporaryBalance = balanceBigInt - betAmountBigInt;
-      setBalance(temporaryBalance.toString());
-
-      const data = await apiClient<{
-        betId: string;
-        path: string;
-        bucketIndex: number;
-        multiplier: string;
-        payout: string;
-        balanceAfter: string;
-      }>(BETS_ENDPOINT, {
-        method: "POST",
-        body: JSON.stringify({
-          amount: betAmountBigInt.toString(),
-          rows,
-          risk: risk.toUpperCase(),
-        }),
-      });
-
-      if (data && data.betId) {
-        addBall({
-          id: data.betId,
-          path: data.path,
-          bucketIndex: data.bucketIndex,
-          multiplier: data.multiplier,
-          payout: data.payout,
-          balanceAfter: data.balanceAfter,
-        });
-        return true;
-      }
-    } catch (err: any) {
-      setBalance(balanceBigInt.toString());
-      alert(err.message || ERROR_MESSAGES.FAILED_PLACE_BET);
+      await placeBet.mutateAsync({ amount: betAmountBigInt.toString(), rows, risk });
+      return true;
+    } catch (err) {
+      alert((err as Error)?.message || ERROR_MESSAGES.FAILED_PLACE_BET);
       return false;
     }
-
-    return false;
   };
 
   const handleAction = async () => {
@@ -177,15 +159,13 @@ export const useBetPanel = () => {
 
     if (mode === "manual") {
       setIsPlaying(true);
-      const success = await executeSingleBet();
+      const success = await submit();
       if (!success) {
         setIsPlaying(false);
       }
     } else {
-      const parsedAutoCount = autoBetsCount;
-      autoBetsLeftRef.current = parsedAutoCount;
-      const currentBalance = useGameStore.getState().balance;
-      initialBalanceRef.current = BigInt(currentBalance);
+      autoBetsLeftRef.current = autoBetsCount;
+      initialBalanceRef.current = BigInt(readBalance());
       setIsPlaying(true);
       isAutoBettingRef.current = true;
     }
@@ -203,8 +183,7 @@ export const useBetPanel = () => {
     const runAutoBetCycle = async () => {
       if (!isAutoBettingRef.current) return;
 
-      const currentBalance = useGameStore.getState().balance;
-      const currentBalanceBigInt = BigInt(currentBalance);
+      const currentBalanceBigInt = BigInt(readBalance());
       const stopOnProfitBigInt = parseCredits(stopOnProfit);
       const stopOnLossBigInt = parseCredits(stopOnLoss);
 
@@ -230,7 +209,7 @@ export const useBetPanel = () => {
         return;
       }
 
-      const success = await executeSingleBet();
+      const success = await submit();
       if (!success) {
         setIsPlaying(false);
         isAutoBettingRef.current = false;
@@ -257,6 +236,7 @@ export const useBetPanel = () => {
     return () => {
       if (timerId) clearTimeout(timerId);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPlaying, mode, rows, risk, betAmount, stopOnProfit, stopOnLoss, autoBetsCount]);
 
   return {
@@ -278,5 +258,8 @@ export const useBetPanel = () => {
     handleAction,
     stopOnProfit,
     stopOnLoss,
+    submit,
+    isPending,
+    validationError,
   };
-}
+};

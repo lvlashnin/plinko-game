@@ -1,4 +1,4 @@
-import { GameMode, RiskLevel } from "./store/useGameStore";
+import { GameMode, RiskLevel } from "@/types/game";
 
 export const API_BASE_URL = "";
 export const ACCESS_TOKEN_KEY = "accessToken";
@@ -6,7 +6,7 @@ export const REFRESH_TOKEN_KEY = "refreshToken";
 
 export const LOGIN_PATH = "/login";
 export const REGISTER_PATH = "/register";
-export const GAME_PATH = "/game";
+export { GAME_PATH, HISTORY_PATH } from "@/lib/constants/routes";
 
 export const REFRESH_ENDPOINT = "/api/v1/auth/refresh";
 export const LOGIN_ENDPOINT = "/api/v1/auth/login";
@@ -25,6 +25,7 @@ export const ERROR_MESSAGES = {
   INSUFFICIENT_BALANCE: "Insufficient balance",
   FAILED_PLACE_BET: "Failed to place bet",
   INVALID_BET_LIMITS: "Bet amount must be between dynamic limits",
+  REQUEST_FAILED: "Request failed with status",
 };
 
 export const UI_STRINGS = {
@@ -57,6 +58,32 @@ export const UI_STRINGS = {
   BET: "Bet",
   INFINITE_BET_PLACEHOLDER: "Infinite (0)",
   PLAYING: "Playing...",
+  // GameBoard header
+  BET_HISTORY: "Bet History",
+  LOGOUT: "Logout",
+  // SettingsModal
+  SETTINGS: "Settings",
+  SOUND_EFFECTS: "Sound Effects",
+  ANIMATIONS: "Animations",
+  VERSION: "1.0.0",
+  DEMO_MODE: "Demo (Mock API)",
+  // HistoryHeader
+  BACK_TO_GAME: "Back to Game",
+  // HistoryFilters
+  RISK_LEVEL: "Risk Level",
+  ROWS_PINS: "Rows / Pins",
+  ALL_RISKS: "All Risks",
+  LOW_RISK: "Low Risk",
+  MEDIUM_RISK: "Medium Risk",
+  HIGH_RISK: "High Risk",
+  ALL_ROWS: "All Rows",
+  // HistoryItem column headers
+  COL_TIME: "Time",
+  COL_BET_SETTINGS: "Settings",
+  COL_MULTIPLIER: "Multiplier",
+  COL_PAYOUT: "Payout",
+  COL_PROFIT: "Profit",
+  COL_BALANCE_AFTER: "Balance After",
 };
 
 // Betting Configuration Boundaries
@@ -94,6 +121,7 @@ export const COLORS = {
   MINT: "#34d399",
   GRAY_PEG: "#4b5563",
   WHITE: "#ffffff",
+  DARK_GREEN: "#15803d",
   RED_GLOW: "rgba(239, 68, 68, 0.4)",
   YELLOW_GLOW: "rgba(234, 179, 8, 0.4)",
   EMERALD_GLOW: "rgba(16, 185, 129, 0.4)",
