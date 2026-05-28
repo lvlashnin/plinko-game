@@ -14,7 +14,7 @@ const HistoryPage = () => {
   const { bets, hasMore, fetchMore, isFetchingMore } = useHistoryQuery({ selectedRows, selectedRisk });
 
   return (
-    <div className="min-h-screen w-full bg-game-bg text-white p-6 lg:p-10 select-none">
+    <div className="min-h-full w-full bg-game-bg text-white p-6 lg:p-10 select-none">
       <div className="max-w-6xl mx-auto flex flex-col gap-6">
 
         <HistoryHeader backHref={GAME_PATH} title={UI_STRINGS.BET_HISTORY} />

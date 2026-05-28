@@ -7,7 +7,7 @@ import { SettingsModal } from "@/components/game/SettingsModal";
 
 const GamePage = () => {
   return (
-    <main className="flex h-screen w-screen flex-col-reverse lg:flex-row overflow-hidden bg-game-bg">
+    <main className="flex h-full w-full flex-col-reverse lg:flex-row overflow-hidden bg-game-bg">
       <section className="w-full lg:w-[340px] h-[480px] lg:h-full flex-shrink-0 z-10 shadow-[8px_0_24px_rgba(0,0,0,0.3)]">
         <BetPanel />
       </section>
