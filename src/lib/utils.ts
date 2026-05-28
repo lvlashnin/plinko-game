@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { MINIMAL_UNITS_PER_CREDIT, CREDIT_DECIMAL_PLACES } from "@/lib/constants/game";
+import { PROGRESS_PERCENT_MAX, PROGRESS_PERCENT_MIN } from "@/lib/constants/progression";
 
 const ZERO_CREDITS_STRING = "0.00";
 const ZERO_CREDITS_BIGINT = 0n;
@@ -54,4 +55,10 @@ export const getRiskString = (risk: unknown): string => {
     return String(r.name ?? r.key ?? r.value ?? "").toUpperCase();
   }
   return "";
+};
+
+export const getProgressPercent = (progress: number, target: number): number => {
+  if (target <= 0) return PROGRESS_PERCENT_MIN;
+  const pct = (progress / target) * PROGRESS_PERCENT_MAX;
+  return Math.min(PROGRESS_PERCENT_MAX, Math.max(PROGRESS_PERCENT_MIN, pct));
 };
