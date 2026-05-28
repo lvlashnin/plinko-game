@@ -41,8 +41,6 @@ export const useProfileQuery = () => {
   const p = profile ?? DEFAULT_PROFILE;
   const xpInto = p.progression.xpIntoCurrentLevel;
   const xpSpan = p.progression.xpForNextLevel - p.progression.xpForCurrentLevel;
-  const xpRemaining = Math.max(0, xpSpan - xpInto);
-
   return {
     nickname: p.nickname,
     email: p.email,
@@ -51,7 +49,6 @@ export const useProfileQuery = () => {
     level: p.progression.level,
     xpInto,
     xpSpan,
-    xpRemaining,
     dailyStreak: p.progression.dailyStreak,
     totalXp: p.progression.xp,
     memberSince: formatMonthYear(account?.createdAt),

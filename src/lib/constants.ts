@@ -6,7 +6,7 @@ export const REFRESH_TOKEN_KEY = "refreshToken";
 
 export const LOGIN_PATH = "/login";
 export const REGISTER_PATH = "/register";
-export { GAME_PATH, HISTORY_PATH, PROGRESS_PATH } from "@/lib/constants/routes";
+export { GAME_PATH, HISTORY_PATH, PROGRESS_PATH, PROFILE_PATH } from "@/lib/constants/routes";
 
 export const REFRESH_ENDPOINT = "/api/v1/auth/refresh";
 export const LOGIN_ENDPOINT = "/api/v1/auth/login";
