@@ -47,6 +47,18 @@ export const formatBetTime = (isoString?: string): string => {
   }
 };
 
+export const formatMonthYear = (isoString?: string): string => {
+  if (!isoString) return "";
+  try {
+    return new Date(isoString).toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+    });
+  } catch {
+    return "";
+  }
+};
+
 export const getRiskString = (risk: unknown): string => {
   if (!risk) return "";
   if (typeof risk === "string") return risk.toUpperCase();

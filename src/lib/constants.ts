@@ -18,6 +18,7 @@ export const PROGRESSION_ME_ENDPOINT = "/api/v1/progression/me";
 export const DAILY_CLAIM_ENDPOINT = "/api/v1/progression/daily/claim";
 export const MISSION_CLAIM_ENDPOINT = (id: string) =>
   `/api/v1/progression/missions/${id}/claim`;
+export const PROFILE_ME_ENDPOINT = "/api/v1/profile/me";
 
 export const ERROR_MESSAGES = {
   EMAIL_REQUIRED: "Email is required",

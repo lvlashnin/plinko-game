@@ -6,6 +6,7 @@
 export const USER_ME_KEY = ["user", "me"] as const;
 export const GAME_CONFIG_KEY = ["game", "config"] as const;
 export const PROGRESSION_KEY = ["progression", "me"] as const;
+export const PROFILE_KEY = ["profile", "me"] as const;
 export const BETS_HISTORY_KEY_PREFIX = ["bets", "history"] as const;
 export const BETS_HISTORY_KEY = (filters: { rows: string }) =>
   [...BETS_HISTORY_KEY_PREFIX, filters] as const;
