@@ -6,7 +6,7 @@ export const REFRESH_TOKEN_KEY = "refreshToken";
 
 export const LOGIN_PATH = "/login";
 export const REGISTER_PATH = "/register";
-export { GAME_PATH, HISTORY_PATH } from "@/lib/constants/routes";
+export { GAME_PATH, HISTORY_PATH, PROGRESS_PATH } from "@/lib/constants/routes";
 
 export const REFRESH_ENDPOINT = "/api/v1/auth/refresh";
 export const LOGIN_ENDPOINT = "/api/v1/auth/login";
@@ -14,6 +14,10 @@ export const REGISTER_ENDPOINT = "/api/v1/auth/register";
 export const USER_ME_ENDPOINT = "/api/v1/users/me";
 export const BETS_ENDPOINT = "/api/v1/bets";
 export const GAME_CONFIG_ENDPOINT = "/api/v1/game/config";
+export const PROGRESSION_ME_ENDPOINT = "/api/v1/progression/me";
+export const DAILY_CLAIM_ENDPOINT = "/api/v1/progression/daily/claim";
+export const MISSION_CLAIM_ENDPOINT = (id: string) =>
+  `/api/v1/progression/missions/${id}/claim`;
 
 export const ERROR_MESSAGES = {
   EMAIL_REQUIRED: "Email is required",
