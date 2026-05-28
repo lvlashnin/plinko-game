@@ -19,10 +19,3 @@ export interface ProfileResponse {
 export interface UpdateNicknamePayload {
   nickname: string;
 }
-
-export interface UserMeResponse {
-  id: string;
-  email: string;
-  balance: string;
-  createdAt: string;
-}
