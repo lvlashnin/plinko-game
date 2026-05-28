@@ -50,6 +50,7 @@ export const useNicknameEdit = (currentNickname: string) => {
   const change = (value: string) => setDraft(value);
 
   const save = () => {
+    if (mutation.isPending) return;
     const trimmed = draft.trim();
     if (
       trimmed.length < NICKNAME_MIN_LENGTH ||
