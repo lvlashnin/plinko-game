@@ -47,7 +47,7 @@ export const NicknameField: React.FC<NicknameFieldProps> = React.memo(
     return (
       <div className="flex flex-col gap-0.5">
         <div className="flex items-center gap-2">
-          <span className="text-lg font-black text-white">{nickname}</span>
+          <span className="text-base font-black text-white sm:text-lg">{nickname}</span>
           <button
             onClick={start}
             className="text-gray-400 transition-colors hover:text-white"

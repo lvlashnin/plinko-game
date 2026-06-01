@@ -347,7 +347,7 @@ export const usePlinkoCanvas = () => {
             // ball.multiplier is a float string like "5.6", not a credit value — Number() is safe here.
             spawnParticles(curve.p3.x, curve.p3.y, getBucketColor(Number(ball.multiplier)));
             if (soundEffectsEnabledRef.current) soundManager.playBucketSound(Number(ball.multiplier));
-            // Balance is already updated: usePlaceBetMutation.onSettled invalidated USER_ME_KEY.
+            // Balance is already updated: usePlaceBetMutation.onSuccess wrote balanceAfter into USER_ME_KEY.
             addRecentMultiplier(ball.multiplier);
           }
         }

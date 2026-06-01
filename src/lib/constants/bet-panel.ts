@@ -10,3 +10,7 @@ export const ACTION_BUTTON_STYLES = {
   STOP: "bg-gradient-to-r from-[#FB2C36] to-[#E7000B] hover:brightness-110 active:scale-[0.98]",
   BET: "bg-gradient-to-r from-[#00C950] to-[#009966] hover:brightness-110 active:scale-[0.98]",
 } as const;
+
+// Mobile bet summary trigger
+export const BET_SUMMARY_SEPARATOR = "·";
+export const ROWS_UNIT_LABEL = "rows";

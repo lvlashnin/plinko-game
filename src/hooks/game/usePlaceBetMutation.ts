@@ -36,8 +36,13 @@ export const usePlaceBetMutation = () => {
       }
     },
 
+    onSuccess: (data) => {
+      queryClient.setQueryData<BalanceData>(USER_ME_KEY, (previousUser) =>
+        previousUser ? { ...previousUser, balance: data.balanceAfter } : previousUser,
+      );
+    },
+
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: USER_ME_KEY });
       queryClient.invalidateQueries({ queryKey: BETS_HISTORY_KEY_PREFIX });
     },
   });

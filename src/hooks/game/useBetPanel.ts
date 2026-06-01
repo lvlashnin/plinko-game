@@ -20,6 +20,8 @@ import { usePlaceBetMutation } from "./usePlaceBetMutation";
 
 type BalanceData = { balance: string };
 
+export type BetPanelController = ReturnType<typeof useBetPanel>;
+
 export const useBetPanel = () => {
   const mode = useGameStore((state) => state.mode);
   const betAmount = useGameStore((state) => state.betAmount);
@@ -244,6 +246,7 @@ export const useBetPanel = () => {
     betAmount,
     risk,
     rows,
+    autoBetsCount,
     isPlaying,
     isAnimating,
     localAutoCount,

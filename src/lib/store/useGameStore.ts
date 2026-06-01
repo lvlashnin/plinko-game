@@ -15,6 +15,7 @@ interface GameState {
   soundEffectsEnabled: boolean;
   animationsEnabled: boolean;
   isSettingsOpen: boolean;
+  isBetPanelOpen: boolean;
 
   setMode: (mode: GameMode) => void;
   setBetAmount: (amount: string) => void;
@@ -29,6 +30,7 @@ interface GameState {
   setSoundEffectsEnabled: (enabled: boolean) => void;
   setAnimationsEnabled: (enabled: boolean) => void;
   setIsSettingsOpen: (isOpen: boolean) => void;
+  setIsBetPanelOpen: (isOpen: boolean) => void;
   reset: () => void;
 }
 
@@ -45,6 +47,7 @@ const INITIAL_STATE = {
   soundEffectsEnabled: true,
   animationsEnabled: true,
   isSettingsOpen: false,
+  isBetPanelOpen: false,
 } satisfies Partial<GameState>;
 
 export const useGameStore = create<GameState>((set) => ({
@@ -69,5 +72,6 @@ export const useGameStore = create<GameState>((set) => ({
   setSoundEffectsEnabled: (soundEffectsEnabled) => set({ soundEffectsEnabled }),
   setAnimationsEnabled: (animationsEnabled) => set({ animationsEnabled }),
   setIsSettingsOpen: (isSettingsOpen) => set({ isSettingsOpen }),
+  setIsBetPanelOpen: (isBetPanelOpen) => set({ isBetPanelOpen }),
   reset: () => set(INITIAL_STATE),
 }));
